@@ -5,10 +5,11 @@ import Link from 'next/link';
 import {
   BookOpen,
   Calendar,
+  Clock,
+  Eye,
   FileText,
   Download,
   ChevronLeft,
-  ChevronRight,
   MessageCircle,
   Heart,
   Bookmark,
@@ -19,7 +20,7 @@ import {
   Tag,
   CornerDownRight,
   ShieldCheck,
-  Sparkles,
+  ArrowRight,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
@@ -65,7 +66,6 @@ export default function BlogDetailsPage({
     },
   });
 
-  // Fetch related articles for discovery at the bottom
   const { data: relatedData } = useQuery<PaginatedData<BlogPost>>({
     queryKey: ['blog-related', post?.id],
     queryFn: async () => {
@@ -102,7 +102,6 @@ export default function BlogDetailsPage({
 
   const { isSaved, toggleSave } = useBookmark('blog', post?.id);
 
-  // Fetch comments
   const { data: comments, refetch: refetchComments } = useQuery<BlogComment[]>({
     queryKey: ['blog-comments', post?.id],
     queryFn: async () => {
@@ -173,7 +172,7 @@ export default function BlogDetailsPage({
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2200);
     } catch {
-      // ignore
+      // Clipboard blocked
     }
   };
 
@@ -188,26 +187,26 @@ export default function BlogDetailsPage({
 
   if (!post) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-6 bg-background">
-        <div className="max-w-lg w-full text-center p-10 md:p-14 rounded-[3rem] bg-slate-50 dark:bg-slate-900/50 border border-slate-200/50 dark:border-white/5 shadow-sm">
-          <div className="w-16 h-16 rounded-2xl bg-royal-600/10 text-royal-600 flex items-center justify-center mx-auto mb-6">
-            <BookOpen className="w-8 h-8" />
+      <div className="min-h-[70vh] flex items-center justify-center px-4 sm:px-6 bg-background">
+        <div className="max-w-md w-full text-center p-8 sm:p-12 rounded-3xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/70 dark:border-white/10 shadow-sm">
+          <div className="w-14 h-14 rounded-2xl bg-royal-600/10 text-royal-600 flex items-center justify-center mx-auto mb-5">
+            <BookOpen className="w-7 h-7" />
           </div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-royal-600 mb-3">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-royal-600 mb-2">
             Erreur 404
           </p>
-          <h1 className="text-3xl md:text-4xl font-display font-bold uppercase tracking-tight text-slate-950 dark:text-white mb-4">
-            Article Introuvable
+          <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-slate-950 dark:text-white mb-3">
+            Article introuvable
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mb-8 font-light">
-            L&apos;article que vous recherchez semble avoir été déplacé ou n&apos;est plus disponible dans nos archives.
+          <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mb-7">
+            L&apos;article que vous recherchez semble avoir été déplacé ou n&apos;est plus disponible.
           </p>
           <Button
             asChild
-            className="rounded-full px-8 h-12 bg-slate-950 dark:bg-white text-white dark:text-black font-bold text-[10px] uppercase tracking-[0.2em]"
+            className="rounded-full px-7 h-11 bg-slate-950 dark:bg-white text-white dark:text-black font-semibold text-xs"
           >
             <Link href="/blog">
-              <ChevronLeft className="mr-2 w-4 h-4" /> Retour aux actualités
+              <ChevronLeft className="mr-1.5 w-4 h-4" /> Retour aux actualités
             </Link>
           </Button>
         </div>
@@ -231,169 +230,157 @@ export default function BlogDetailsPage({
         style={{ scaleX }}
       />
 
-      {/* ─── 1. HERO SECTION (MATCHED TO ACCUEIL 3D PERSPECTIVE BOX) ────── */}
-      <section className="relative w-full px-4 lg:px-8 pt-4 pb-12">
-        <div className="relative w-full bg-slate-50 dark:bg-slate-900/50 rounded-[3rem] lg:rounded-[4rem] overflow-hidden shadow-sm border border-slate-200/50 dark:border-white/5">
-          {/* 3D Perspective Grid Floor */}
+      {/* ─── 1. MINIMALIST CENTERED HEADER ─────────────────────────────── */}
+      <header className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-8">
+        <div className="relative overflow-hidden rounded-3xl bg-slate-950 dark:bg-white text-white dark:text-slate-950 border border-white/10 dark:border-slate-200 p-5 sm:p-8 lg:p-12 shadow-xl shadow-slate-950/10 dark:shadow-black/20 transition-colors duration-300">
           <div
-            className="absolute inset-x-0 bottom-0 h-[60%] opacity-20 dark:opacity-30 pointer-events-none"
-            style={{
-              backgroundImage: `linear-gradient(to right, #64748b 1px, transparent 1px), linear-gradient(to bottom, #64748b 1px, transparent 1px)`,
-              backgroundSize: '4rem 4rem',
-              transform:
-                'perspective(500px) rotateX(60deg) translateY(100px) scale(2)',
-              transformOrigin: 'bottom',
-            }}
+            aria-hidden="true"
+            className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.22)_1.25px,transparent_1.25px)] dark:bg-[radial-gradient(rgba(15,23,42,0.18)_1.25px,transparent_1.25px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_100%)] pointer-events-none"
           />
+          <div className="relative z-10">
+          {/* Top Utility Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-7 sm:mb-9">
+            <Link
+              href="/blog"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 dark:bg-slate-100 border border-white/15 dark:border-slate-200 text-xs font-medium text-white dark:text-slate-800 hover:bg-white/15 dark:hover:bg-slate-200/80 transition-colors shrink-0"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+              <span>Actualités</span>
+            </Link>
 
-          {/* 3D Dot Pattern */}
-          <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1.5px,transparent_1.5px)] dark:bg-[radial-gradient(#334155_1.5px,transparent_1.5px)] [background-size:32px_32px] opacity-40 [mask-image:radial-gradient(ellipse_at_center,black_60%,transparent_100%)] pointer-events-none" />
-
-          {/* 3D Inner Shadow Overlay */}
-          <div className="absolute inset-0 pointer-events-none shadow-[inset_0_0_120px_rgba(30,58,138,0.08)] dark:shadow-[inset_0_0_150px_rgba(30,58,138,0.4)]" />
-          <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-royal-900/[0.03] via-transparent to-royal-900/[0.03] dark:from-royal-950/40 dark:via-transparent dark:to-royal-950/40" />
-
-          <div className="max-w-[1400px] mx-auto px-6 lg:px-14 pt-24 lg:pt-28 pb-12 lg:pb-16 relative z-20">
-            {/* Breadcrumb Navigation & Quick Actions */}
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
-              <nav
-                aria-label="Fil d'Ariane"
-                className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.25em] text-slate-500 dark:text-slate-400 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md px-5 py-2.5 rounded-full border border-slate-200/70 dark:border-white/10 shadow-sm"
-              >
-                <Link
-                  href="/"
-                  className="hover:text-royal-600 transition-colors"
-                >
-                  Accueil
-                </Link>
-                <ChevronRight className="w-3 h-3 opacity-40" />
-                <Link
-                  href="/blog"
-                  className="hover:text-royal-600 transition-colors"
-                >
-                  Actualités
-                </Link>
-                {post.category?.name && (
-                  <>
-                    <ChevronRight className="w-3 h-3 opacity-40" />
-                    <span className="text-royal-600 truncate max-w-[180px]">
-                      {post.category.name}
-                    </span>
-                  </>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handleLike}
+                disabled={hasLiked || isLiking}
+                aria-label="Aimer cet article"
+                className={cn(
+                  'inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-medium border transition-all',
+                  hasLiked
+                    ? 'bg-rose-500/20 dark:bg-rose-50 border-rose-400/30 dark:border-rose-200 text-rose-300 dark:text-rose-600'
+                    : 'bg-white/10 dark:bg-slate-100 border-white/15 dark:border-slate-200 text-slate-200 dark:text-slate-700 hover:border-rose-400 hover:text-rose-300 dark:hover:text-rose-600',
                 )}
-              </nav>
+              >
+                <Heart className={cn('w-3.5 h-3.5', hasLiked && 'fill-current')} />
+                <span>{post.likes || 0}</span>
+              </button>
 
-              <div className="flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={handleLike}
-                  disabled={hasLiked || isLiking}
-                  aria-label="Aimer cet article"
-                  className={cn(
-                    'inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] border transition-all backdrop-blur-md',
-                    hasLiked
-                      ? 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400'
-                      : 'bg-white/80 dark:bg-slate-900/80 border-slate-200/70 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-rose-500/40 hover:text-rose-600',
-                  )}
-                >
-                  <Heart className={cn('w-3.5 h-3.5', hasLiked && 'fill-current')} />
-                  <span>{post.likes || 0}</span>
-                </button>
+              <button
+                type="button"
+                onClick={scrollToComments}
+                aria-label="Voir la discussion"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-medium border bg-white/10 dark:bg-slate-100 border-white/15 dark:border-slate-200 text-slate-200 dark:text-slate-700 hover:border-royal-400 dark:hover:border-royal-600 hover:text-white dark:hover:text-royal-600 transition-all"
+              >
+                <MessageCircle className="w-3.5 h-3.5 text-royal-400 dark:text-royal-600" />
+                <span>{commentCount}</span>
+              </button>
 
-                <button
-                  type="button"
-                  onClick={scrollToComments}
-                  aria-label="Voir la discussion"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] border bg-white/80 dark:bg-slate-900/80 border-slate-200/70 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-royal-600 hover:text-royal-600 transition-all backdrop-blur-md"
-                >
-                  <MessageCircle className="w-3.5 h-3.5 text-royal-600" />
-                  <span>{commentCount}</span>
-                </button>
+              <button
+                type="button"
+                onClick={toggleSave}
+                aria-label={isSaved ? 'Retirer des favoris' : 'Enregistrer'}
+                className={cn(
+                  'inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-medium border transition-all',
+                  isSaved
+                    ? 'bg-royal-600 text-white border-royal-600 shadow-sm'
+                    : 'bg-white/10 dark:bg-slate-100 border-white/15 dark:border-slate-200 text-slate-200 dark:text-slate-700 hover:border-royal-400 dark:hover:border-royal-600 hover:text-white dark:hover:text-royal-600',
+                )}
+              >
+                <Bookmark className={cn('w-3.5 h-3.5', isSaved && 'fill-current')} />
+                <span className="hidden sm:inline">
+                  {isSaved ? 'Enregistré' : 'Sauvegarder'}
+                </span>
+              </button>
+            </div>
+          </div>
 
-                <button
-                  type="button"
-                  onClick={toggleSave}
-                  aria-label={isSaved ? 'Retirer des favoris' : 'Enregistrer'}
-                  className={cn(
-                    'inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] border transition-all backdrop-blur-md',
-                    isSaved
-                      ? 'bg-royal-600 text-white border-royal-600 shadow-lg shadow-royal-600/20'
-                      : 'bg-white/80 dark:bg-slate-900/80 border-slate-200/70 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-royal-600 hover:text-royal-600',
-                  )}
-                >
-                  <Bookmark className={cn('w-3.5 h-3.5', isSaved && 'fill-current')} />
-                  <span className="hidden sm:inline">
-                    {isSaved ? 'Enregistré' : 'Sauvegarder'}
+          {/* Centered Editorial Content */}
+          <div className="flex flex-col items-center text-center">
+            {/* Dynamic Meta Line */}
+            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-5">
+              {post.category?.name && (
+                <span className="px-3 py-1 rounded-full bg-royal-600 text-white text-[11px] font-semibold uppercase tracking-wider">
+                  {post.category.name}
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1.5 text-xs text-slate-300 dark:text-slate-600">
+                <Calendar className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
+                {formatDate(displayDate, 'dd MMMM yyyy')}
+              </span>
+              {post.readingTime && (
+                <>
+                  <span aria-hidden="true" className="text-white/25 dark:text-slate-300">
+                    ·
                   </span>
-                </button>
-              </div>
+                  <span className="inline-flex items-center gap-1.5 text-xs text-slate-300 dark:text-slate-600">
+                    <Clock className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
+                    {post.readingTime} min de lecture
+                  </span>
+                </>
+              )}
+              <span aria-hidden="true" className="text-white/25 dark:text-slate-300">
+                ·
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-xs text-slate-300 dark:text-slate-600">
+                <Eye className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
+                {post.views || 0} vues
+              </span>
             </div>
 
-            {/* Editorial Title & Metadata */}
+            {/* Title & Lead */}
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55 }}
-              className="max-w-5xl"
+              transition={{ duration: 0.35 }}
+              className="w-full flex flex-col items-center"
             >
-              <div className="flex flex-wrap items-center gap-3 mb-6">
-                <span className="px-4 py-1.5 rounded-full bg-royal-600 text-white text-[10px] font-bold uppercase tracking-[0.3em] shadow-lg shadow-royal-600/20">
-                  {post.category?.name || 'Journal ADL'}
-                </span>
-                <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-400">
-                  • Publié le {formatDate(displayDate, 'dd MMMM yyyy')}
-                </span>
-              </div>
-
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold uppercase tracking-tight text-slate-950 dark:text-white leading-[1.02] mb-8">
+              <h1 className="text-2xl sm:text-4xl lg:text-[2.75rem] font-display font-bold tracking-tight text-white dark:text-slate-950 leading-[1.12] mb-4 max-w-4xl mx-auto">
                 {post.title}
               </h1>
 
               {post.excerpt && (
-                <p className="text-base md:text-lg text-slate-600 dark:text-slate-400 font-light leading-relaxed max-w-3xl mb-10">
+                <p className="text-base sm:text-lg text-slate-300 dark:text-slate-600 leading-relaxed max-w-2xl mx-auto mb-6">
                   {post.excerpt}
                 </p>
               )}
-
-              {/* Author & Share Strip */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pt-8 border-t border-slate-200/70 dark:border-white/10">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-white dark:border-slate-800 shadow-md shrink-0 bg-royal-600 flex items-center justify-center text-white font-display font-bold">
-                    {post.author?.avatar ? (
-                      <img
-                        src={getImageUrl(post.author.avatar)}
-                        alt={post.author.name}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <span>{post.author?.name?.charAt(0)?.toUpperCase() || 'A'}</span>
-                    )}
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-950 dark:text-white">
-                        {post.author?.name || 'Rédaction ADL Tunisie'}
-                      </p>
-                      <ShieldCheck className="w-4 h-4 text-royal-600" />
-                    </div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-slate-400 mt-0.5">
-                      Alliance pour le Développement Local - Tunisie
-                    </p>
-                  </div>
-                </div>
-
-                <ShareActions title={post.title} variant="surface" labelText="Diffuser" />
-              </div>
             </motion.div>
+          </div>
 
-            {/* Framed Architectural Cover Media inside Hero */}
+          {/* Author & Share Strip */}
+          <div className="flex flex-col items-center justify-center gap-4 pt-6 border-t border-white/10 dark:border-slate-200">
+            {post.author?.name && (
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-full overflow-hidden border border-white/15 dark:border-slate-200 shrink-0 bg-royal-600 flex items-center justify-center text-white font-display font-bold text-xs">
+                  {post.author.avatar ? (
+                    <img
+                      src={getImageUrl(post.author.avatar)}
+                      alt={post.author.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span>{post.author.name.charAt(0).toUpperCase()}</span>
+                  )}
+                </div>
+                <p className="text-sm font-semibold text-white dark:text-slate-950">
+                  {post.author.name}
+                </p>
+              </div>
+            )}
+
+            <ShareActions title={post.title} variant="hero" labelText="Partager" className="justify-center" />
+          </div>
+          </div>
+        </div>
+      </header>
+
+      {/* ─── 2. MAIN WORKSPACE: ARTICLE LEFT + DISCUSSION RIGHT ────────── */}
+      <section className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* LEFT COLUMN: ARTICLE CONTENT (8 COLUMNS) */}
+          <div className="lg:col-span-8 min-w-0 space-y-8">
+            {/* Cover Media */}
             {(youtubeId || vimeoId || post.coverImage) && (
-              <motion.div
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.12, duration: 0.6 }}
-                className="mt-12 w-full rounded-[2.25rem] lg:rounded-[3rem] overflow-hidden shadow-2xl bg-slate-900 border-[6px] lg:border-[10px] border-white dark:border-slate-800 aspect-[16/9] max-h-[560px] relative"
-              >
+              <div className="w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-900 ring-1 ring-slate-200/70 dark:ring-white/10 aspect-[16/9] max-h-[520px] shadow-md relative">
                 {youtubeId || vimeoId ? (
                   <iframe
                     src={
@@ -412,587 +399,341 @@ export default function BlogDetailsPage({
                     className="w-full h-full object-cover"
                   />
                 ) : null}
-              </motion.div>
+              </div>
             )}
-          </div>
-        </div>
-      </section>
 
-      {/* ─── 2. MINIMALIST STATS STRIP (MATCHED TO ACCUEIL) ────────────── */}
-      <section className="py-12 md:py-16 bg-background border-y border-slate-100 dark:border-white/5">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-y-10 gap-x-8 lg:gap-x-12">
-            <div className="flex flex-col items-start group">
-              <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-royal-600 mb-2">
-                01 / Lecture
-              </span>
-              <div className="flex items-baseline">
-                <span className="text-3xl md:text-5xl font-display font-bold text-slate-950 dark:text-white tracking-tighter">
-                  {post.readingTime || 5}
-                </span>
-                <span className="text-slate-400 dark:text-slate-500 ml-1.5 font-light text-xl">
-                  min
-                </span>
-              </div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-400 mt-1">
-                Temps Estimé
-              </p>
-            </div>
+            {headings.length >= 2 && <TableOfContentsCard headings={headings} />}
 
-            <div className="flex flex-col items-start group">
-              <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-royal-600 mb-2">
-                02 / Audience
-              </span>
-              <div className="flex items-baseline">
-                <span className="text-3xl md:text-5xl font-display font-bold text-slate-950 dark:text-white tracking-tighter">
-                  {post.views || 0}
-                </span>
-                <span className="text-slate-400 dark:text-slate-500 ml-1.5 font-light text-xl">
-                  +
-                </span>
-              </div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-400 mt-1">
-                Lectures Totales
-              </p>
-            </div>
+            <article className="bg-white dark:bg-slate-900/50 rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-10 border border-slate-200/70 dark:border-white/10 shadow-sm">
+              <div
+                className="prose prose-base sm:prose-lg dark:prose-invert max-w-none
+                  prose-headings:font-display prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-slate-950 dark:prose-headings:text-white prose-headings:scroll-mt-28
+                  prose-h2:text-xl sm:prose-h2:text-2xl prose-h2:mt-8 prose-h2:mb-3 prose-h2:pb-2.5 prose-h2:border-b prose-h2:border-slate-200/70 dark:prose-h2:border-white/10
+                  prose-h3:text-lg sm:prose-h3:text-xl prose-h3:mt-6 prose-h3:mb-2.5
+                  prose-p:text-slate-700 dark:prose-p:text-slate-300 prose-p:leading-[1.8] prose-p:my-4
+                  prose-a:text-royal-600 dark:prose-a:text-royal-400 prose-a:font-semibold prose-a:no-underline hover:prose-a:underline
+                  prose-blockquote:border-l-4 prose-blockquote:border-royal-600 prose-blockquote:bg-slate-50 dark:prose-blockquote:bg-slate-900 prose-blockquote:rounded-r-2xl prose-blockquote:py-3 prose-blockquote:px-5 prose-blockquote:not-italic
+                  prose-img:rounded-2xl prose-img:shadow-md
+                  prose-strong:text-slate-950 dark:prose-strong:text-white"
+                dangerouslySetInnerHTML={{ __html: preparedHtml }}
+              />
 
-            <button
-              type="button"
-              onClick={handleLike}
-              disabled={hasLiked || isLiking}
-              className="flex flex-col items-start text-left group"
-            >
-              <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-royal-600 mb-2">
-                03 / Appréciations
-              </span>
-              <div className="flex items-baseline gap-2">
-                <span className="text-3xl md:text-5xl font-display font-bold text-slate-950 dark:text-white tracking-tighter group-hover:text-rose-600 transition-colors">
-                  {post.likes || 0}
-                </span>
-                <Heart
-                  className={cn(
-                    'w-5 h-5 transition-transform group-hover:scale-110',
-                    hasLiked ? 'text-rose-500 fill-rose-500' : 'text-slate-300 dark:text-slate-600',
-                  )}
-                />
-              </div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-400 mt-1">
-                {hasLiked ? 'Article Apprécié' : 'Cliquer pour Aimer'}
-              </p>
-            </button>
-
-            <button
-              type="button"
-              onClick={scrollToComments}
-              className="flex flex-col items-start text-left group"
-            >
-              <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-royal-600 mb-2">
-                04 / Discussion
-              </span>
-              <div className="flex items-baseline gap-2">
-                <span className="text-3xl md:text-5xl font-display font-bold text-slate-950 dark:text-white tracking-tighter group-hover:text-royal-600 transition-colors">
-                  {commentCount}
-                </span>
-                <MessageCircle className="w-5 h-5 text-royal-600 transition-transform group-hover:scale-110" />
-              </div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-400 mt-1">
-                Contributions Citoyennes
-              </p>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 3. MAIN WORKSPACE: ARTICLE LEFT + SOCIAL FEED RIGHT ───────── */}
-      <section className="py-16 lg:py-24">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
-            {/* LEFT COLUMN: ARTICLE CONTENT (7 COLUMNS) */}
-            <div className="lg:col-span-7 min-w-0 space-y-12">
-              {/* Auto-generated Table of Contents if article has >= 2 headings */}
-              {headings.length >= 2 && <TableOfContentsCard headings={headings} />}
-
-              {/* Article Body Card */}
-              <article className="bg-slate-50/70 dark:bg-slate-900/40 rounded-[2.5rem] lg:rounded-[3rem] p-6 sm:p-10 lg:p-14 border border-slate-200/60 dark:border-white/5 shadow-sm">
-                <div
-                  className="prose prose-lg dark:prose-invert max-w-none
-                    prose-headings:font-display prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-slate-950 dark:prose-headings:text-white prose-headings:scroll-mt-28
-                    prose-h2:text-2xl sm:prose-h2:text-3xl prose-h2:mt-10 prose-h2:mb-4 prose-h2:pb-3 prose-h2:border-b prose-h2:border-slate-200/70 dark:prose-h2:border-white/10
-                    prose-h3:text-xl sm:prose-h3:text-2xl prose-h3:mt-8 prose-h3:mb-3
-                    prose-p:text-slate-700 dark:prose-p:text-slate-300 prose-p:leading-[1.85] prose-p:my-5
-                    prose-a:text-royal-600 dark:prose-a:text-royal-400 prose-a:font-semibold prose-a:no-underline hover:prose-a:underline
-                    prose-blockquote:border-l-4 prose-blockquote:border-royal-600 prose-blockquote:bg-white dark:prose-blockquote:bg-slate-900 prose-blockquote:rounded-r-2xl prose-blockquote:py-4 prose-blockquote:px-6 prose-blockquote:not-italic
-                    prose-img:rounded-2xl prose-img:shadow-lg
-                    prose-strong:text-slate-950 dark:prose-strong:text-white
-                    first-letter:text-5xl first-letter:font-display first-letter:font-bold first-letter:text-royal-600 first-letter:mr-3 first-letter:float-left first-letter:leading-none"
-                  dangerouslySetInnerHTML={{ __html: preparedHtml }}
-                />
-
-                {/* Tags Strip */}
-                {hasTags && (
-                  <div className="mt-12 pt-8 border-t border-slate-200/70 dark:border-white/10 flex flex-wrap items-center gap-2.5">
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.25em] text-slate-400 mr-2">
-                      <Tag className="w-3.5 h-3.5 text-royal-600" /> Mots-clés :
-                    </span>
-                    {post.tags?.map((tag, idx) => (
-                      <span
-                        key={tag.id || idx}
-                        className="px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-[0.18em] bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/10"
-                      >
-                        #{typeof tag === 'string' ? tag : tag.name}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                {/* Share & Copy Link Footer */}
-                <div className="mt-8 pt-8 border-t border-slate-200/70 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={handleLike}
-                      disabled={hasLiked || isLiking}
-                      className={cn(
-                        'inline-flex items-center gap-2.5 px-6 py-3 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] transition-all border',
-                        hasLiked
-                          ? 'bg-rose-500 text-white border-rose-500 shadow-lg shadow-rose-500/25'
-                          : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-white/10 hover:border-rose-500 hover:text-rose-600',
-                      )}
-                    >
-                      <Heart className={cn('w-4 h-4', hasLiked && 'fill-current')} />
-                      <span>{hasLiked ? 'Merci !' : 'J’aime'}</span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] bg-black/10 dark:bg-white/10">
-                        {post.likes || 0}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleCopyLink}
-                      className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] border bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-royal-600 hover:text-royal-600 transition-all"
-                    >
-                      {copiedLink ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-emerald-500" />
-                          <span>Lien copié</span>
-                        </>
-                      ) : (
-                        <>
-                          <Link2 className="w-3.5 h-3.5" />
-                          <span>Copier le lien</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-
-                  <ShareActions title={post.title} labelText="Partager" />
-                </div>
-              </article>
-
-              {/* PDF Documents Box (if present) */}
-              {hasPdfs && (
-                <div className="p-8 sm:p-10 rounded-[2.5rem] bg-slate-50 dark:bg-slate-900/50 border border-slate-200/60 dark:border-white/5">
-                  <div className="flex items-center justify-between mb-6">
-                    <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-royal-600 mb-1">
-                        Documentation Officielle
-                      </p>
-                      <h3 className="text-xl font-display font-bold uppercase tracking-tight text-slate-950 dark:text-white">
-                        Fichiers &amp; Rapports Associés
-                      </h3>
-                    </div>
-                    <span className="px-3.5 py-1.5 rounded-full bg-royal-600/10 text-royal-600 text-[10px] font-bold uppercase tracking-[0.2em]">
-                      {post.pdfFiles.length} PDF
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {post.pdfFiles.map((file, i) => (
-                      <a
-                        key={i}
-                        href={`/api/download?url=${encodeURIComponent(getImageUrl(file))}&filename=${encodeURIComponent(`${post.title}-doc-${i + 1}.pdf`)}`}
-                        className="group flex items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-white/10 hover:border-royal-600 transition-all shadow-sm"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-10 h-10 rounded-xl bg-royal-600/10 text-royal-600 flex items-center justify-center shrink-0">
-                            <FileText className="w-5 h-5" />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                              {getPdfDisplayName(file, 'Document', i)}
-                            </p>
-                            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
-                              Télécharger PDF
-                            </p>
-                          </div>
-                        </div>
-                        <Download className="w-4 h-4 text-slate-400 group-hover:text-royal-600 shrink-0 transition-transform group-hover:translate-y-0.5" />
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Photo Gallery (if present) */}
-              {hasGallery && (
-                <div className="pt-4">
-                  <DetailGalleryLightbox
-                    images={post.gallery}
-                    title="Galerie Photo de l'Activité"
-                    subtitle="Captures du Terrain"
-                  />
-                </div>
-              )}
-            </div>
-
-            {/* RIGHT COLUMN: SOCIAL MEDIA DISCUSSION FEED (5 COLUMNS, STICKY) */}
-            <aside
-              id="comments-section"
-              className="lg:col-span-5 lg:sticky lg:top-24 scroll-mt-24"
-            >
-              <div className="rounded-[2.5rem] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 shadow-2xl shadow-royal-900/5 overflow-hidden flex flex-col max-h-[820px]">
-                {/* 1. Social Feed Header (Author & Live Activity Status) */}
-                <div className="p-6 border-b border-slate-100 dark:border-white/5 bg-slate-50/70 dark:bg-slate-950/50 flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="relative shrink-0">
-                      <div className="w-11 h-11 rounded-full overflow-hidden bg-royal-600 text-white flex items-center justify-center font-display font-bold text-sm ring-2 ring-royal-600/20">
-                        {post.author?.avatar ? (
-                          <img
-                            src={getImageUrl(post.author.avatar)}
-                            alt={post.author.name}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <span>{post.author?.name?.charAt(0)?.toUpperCase() || 'A'}</span>
-                        )}
-                      </div>
-                      <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <h2 className="text-xs font-bold uppercase tracking-[0.15em] text-slate-950 dark:text-white truncate">
-                          {post.author?.name || 'ADL Tunisie'}
-                        </h2>
-                        <ShieldCheck className="w-4 h-4 text-royal-600 shrink-0" />
-                      </div>
-                      <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-royal-600 flex items-center gap-1.5">
-                        <Sparkles className="w-3 h-3" /> Fil de Discussion Citoyen
-                      </p>
-                    </div>
-                  </div>
-
-                  <span className="px-3.5 py-1.5 rounded-full bg-royal-600/10 text-royal-600 text-[10px] font-bold uppercase tracking-[0.2em] shrink-0">
-                    {commentCount} {commentCount <= 1 ? 'Avis' : 'Avis'}
+              {/* Tags Strip */}
+              {hasTags && (
+                <div className="mt-10 pt-6 border-t border-slate-200/70 dark:border-white/10 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 mr-1">
+                    <Tag className="w-3.5 h-3.5 text-royal-600" /> Mots-clés :
                   </span>
+                  {post.tags?.map((tag, idx) => (
+                    <span
+                      key={tag.id || idx}
+                      className="px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-white/10"
+                    >
+                      #{typeof tag === 'string' ? tag : tag.name}
+                    </span>
+                  ))}
                 </div>
+              )}
 
-                {/* 2. Social Quick Engagement Bar (Like, Comment, Save, Share) */}
-                <div className="px-6 py-3.5 border-b border-slate-100 dark:border-white/5 flex items-center justify-between bg-white dark:bg-slate-900">
-                  <div className="flex items-center gap-5">
-                    <button
-                      type="button"
-                      onClick={handleLike}
-                      disabled={hasLiked || isLiking}
-                      className={cn(
-                        'inline-flex items-center gap-2 text-xs font-bold transition-all group',
-                        hasLiked
-                          ? 'text-rose-500'
-                          : 'text-slate-600 dark:text-slate-300 hover:text-rose-500',
-                      )}
-                    >
-                      <Heart
-                        className={cn(
-                          'w-5 h-5 transition-transform group-hover:scale-110',
-                          hasLiked && 'fill-current',
-                        )}
-                      />
-                      <span>{post.likes || 0}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => commentInputRef.current?.focus()}
-                      className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-royal-600 transition-colors group"
-                    >
-                      <MessageCircle className="w-5 h-5 transition-transform group-hover:scale-110" />
-                      <span>{commentCount}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleCopyLink}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-royal-600 transition-colors"
-                    >
-                      {copiedLink ? (
-                        <Check className="w-4 h-4 text-emerald-500" />
-                      ) : (
-                        <Link2 className="w-4 h-4" />
-                      )}
-                    </button>
-                  </div>
+              {/* Article Footer Actions */}
+              <div className="mt-8 pt-6 border-t border-slate-200/70 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handleLike}
+                    disabled={hasLiked || isLiking}
+                    className={cn(
+                      'inline-flex items-center gap-2 h-10 px-4 rounded-full text-xs font-semibold transition-all border',
+                      hasLiked
+                        ? 'bg-rose-500 text-white border-rose-500 shadow-sm'
+                        : 'bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/10 hover:border-rose-400 hover:text-rose-600',
+                    )}
+                  >
+                    <Heart className={cn('w-4 h-4', hasLiked && 'fill-current')} />
+                    <span>{hasLiked ? 'Merci !' : 'J’aime'}</span>
+                    <span className="px-2 py-0.5 rounded-full text-[11px] bg-black/10 dark:bg-white/10">
+                      {post.likes || 0}
+                    </span>
+                  </button>
 
                   <button
                     type="button"
-                    onClick={toggleSave}
-                    aria-label="Sauvegarder"
-                    className={cn(
-                      'p-1.5 rounded-lg transition-colors',
-                      isSaved
-                        ? 'text-royal-600'
-                        : 'text-slate-500 hover:text-slate-900 dark:hover:text-white',
-                    )}
+                    onClick={handleCopyLink}
+                    className="inline-flex items-center gap-2 h-10 px-4 rounded-full text-xs font-semibold border bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-royal-600 hover:text-royal-600 transition-all"
                   >
-                    <Bookmark className={cn('w-5 h-5', isSaved && 'fill-current')} />
+                    {copiedLink ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-500" />
+                        <span>Lien copié</span>
+                      </>
+                    ) : (
+                      <>
+                        <Link2 className="w-3.5 h-3.5" />
+                        <span>Copier le lien</span>
+                      </>
+                    )}
                   </button>
                 </div>
 
-                {/* 3. Scrollable Social Media Thread (Comments List) */}
-                <div className="flex-1 overflow-y-auto p-6 space-y-5 min-h-[280px] max-h-[420px] bg-slate-50/40 dark:bg-slate-950/30">
-                  {/* Pinned Author Context Bubble */}
-                  <div className="flex items-start gap-3.5 pb-4 border-b border-dashed border-slate-200 dark:border-white/10">
-                    <div className="w-9 h-9 rounded-full bg-royal-600 text-white flex items-center justify-center font-display font-bold text-xs shrink-0">
-                      ADL
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="text-xs font-bold text-slate-950 dark:text-white">
-                          {post.author?.name || 'Rédaction ADL Tunisie'}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-full bg-royal-600/10 text-royal-600 text-[9px] font-bold uppercase tracking-widest">
-                          Auteur
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                        Bienvenue dans l&apos;espace d&apos;échange citoyen. Partagez vos idées, vos questions ou vos propositions autour de cette publication.
-                      </p>
-                    </div>
+                <ShareActions title={post.title} labelText="Partager" />
+              </div>
+            </article>
+
+            {/* PDF Documents Box */}
+            {hasPdfs && (
+              <div className="p-5 sm:p-8 rounded-2xl sm:rounded-3xl bg-slate-50/80 dark:bg-slate-900/50 border border-slate-200/70 dark:border-white/10">
+                <div className="flex items-center justify-between gap-3 mb-5">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-royal-600 dark:text-royal-400 mb-1">
+                      Documentation Officielle
+                    </p>
+                    <h3 className="text-lg sm:text-xl font-display font-bold tracking-tight text-slate-950 dark:text-white">
+                      Fichiers &amp; Rapports Associés
+                    </h3>
                   </div>
-
-                  {/* Comments Stream */}
-                  {!comments || comments.length === 0 ? (
-                    <div className="py-10 text-center px-4">
-                      <div className="w-12 h-12 rounded-2xl bg-royal-600/10 text-royal-600 flex items-center justify-center mx-auto mb-3">
-                        <MessageCircle className="w-6 h-6" />
-                      </div>
-                      <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-900 dark:text-white mb-1">
-                        Aucune réaction pour le moment
-                      </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 font-light">
-                        Lancez la discussion ci-dessous !
-                      </p>
-                    </div>
-                  ) : (
-                    comments.map((comment, i) => {
-                      const hasMention = comment.content.startsWith('@');
-                      const firstSpaceIdx = comment.content.indexOf(' ');
-                      const mentionToken =
-                        hasMention && firstSpaceIdx > 1
-                          ? comment.content.slice(0, firstSpaceIdx)
-                          : null;
-                      const restContent = mentionToken
-                        ? comment.content.slice(firstSpaceIdx + 1)
-                        : comment.content;
-
-                      return (
-                        <motion.div
-                          key={comment.id}
-                          initial={{ opacity: 0, y: 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: Math.min(i * 0.04, 0.2) }}
-                          className="group flex items-start gap-3.5"
-                        >
-                          {/* User Avatar */}
-                          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-royal-600 to-blue-500 text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-sm">
-                            {comment.name.charAt(0).toUpperCase()}
-                          </div>
-
-                          {/* Social Comment Bubble */}
-                          <div className="flex-1 min-w-0">
-                            <div className="rounded-2xl rounded-tl-sm bg-white dark:bg-slate-900 px-4 py-3 border border-slate-200/70 dark:border-white/10 shadow-sm">
-                              <div className="flex items-center justify-between gap-2 mb-1">
-                                <div className="flex items-center gap-1.5 min-w-0">
-                                  <span className="text-xs font-bold text-slate-950 dark:text-white truncate">
-                                    {comment.name}
-                                  </span>
-                                  {comment.isAdmin && (
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-royal-600/10 text-royal-600 text-[9px] font-bold uppercase tracking-wider shrink-0">
-                                      <ShieldCheck className="w-2.5 h-2.5" /> ADL
-                                    </span>
-                                  )}
-                                </div>
-                                <span className="text-[10px] font-medium text-slate-400 shrink-0">
-                                  {formatDate(comment.createdAt, 'dd MMM')}
-                                </span>
-                              </div>
-
-                              <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line break-words">
-                                {mentionToken && (
-                                  <span className="font-bold text-royal-600 dark:text-royal-400 mr-1">
-                                    {mentionToken}
-                                  </span>
-                                )}
-                                {restContent}
-                              </p>
-                            </div>
-
-                            {/* Social Bubble Actions (Reply / Timestamp) */}
-                            <div className="flex items-center gap-4 mt-1.5 pl-2">
-                              <button
-                                type="button"
-                                onClick={() => handleReplyTo(comment.name)}
-                                className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 hover:text-royal-600 transition-colors"
-                              >
-                                <CornerDownRight className="w-3 h-3" />
-                                <span>Répondre</span>
-                              </button>
-                              <span className="text-[10px] text-slate-400">
-                                {formatDate(comment.createdAt, 'yyyy')}
-                              </span>
-                            </div>
-                          </div>
-                        </motion.div>
-                      );
-                    })
-                  )}
+                  <span className="px-3 py-1 rounded-full bg-royal-600/10 text-royal-600 dark:text-royal-400 text-xs font-semibold shrink-0">
+                    {post.pdfFiles.length} PDF
+                  </span>
                 </div>
 
-                {/* 4. Pinned Bottom Social Composer */}
-                <form
-                  onSubmit={handleSubmitComment}
-                  className="p-5 bg-white dark:bg-slate-900 border-t border-slate-200/80 dark:border-white/10 space-y-3"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-royal-600 flex items-center justify-center text-xs font-bold shrink-0">
-                      {commentName ? commentName.charAt(0).toUpperCase() : '@'}
-                    </div>
-                    <input
-                      id="comment-author-name"
-                      type="text"
-                      required
-                      placeholder="Votre nom complet *"
-                      value={commentName}
-                      onChange={(e) => setCommentName(e.target.value)}
-                      className="w-full h-9 px-3.5 rounded-full bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-white/10 text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-royal-600 transition-colors"
-                    />
-                  </div>
-
-                  <div className="relative flex items-end gap-2">
-                    <textarea
-                      id="comment-form"
-                      ref={commentInputRef}
-                      required
-                      rows={2}
-                      placeholder="Ajouter un commentaire à la discussion..."
-                      value={commentText}
-                      onChange={(e) => {
-                        setCommentText(e.target.value);
-                        e.target.style.height = 'auto';
-                        e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
-                      }}
-                      className="w-full pl-4 pr-12 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-white/10 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-royal-600 transition-colors resize-none"
-                    />
-                    <Button
-                      type="submit"
-                      size="icon"
-                      disabled={isSubmitting || !commentText.trim() || !commentName.trim()}
-                      aria-label="Publier le commentaire"
-                      className="h-9 w-9 rounded-full bg-royal-600 hover:bg-royal-500 text-white shrink-0 shadow-md shadow-royal-600/20 disabled:opacity-40"
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {post.pdfFiles.map((file, i) => (
+                    <a
+                      key={i}
+                      href={`/api/download?url=${encodeURIComponent(getImageUrl(file))}&filename=${encodeURIComponent(`${post.title}-doc-${i + 1}.pdf`)}`}
+                      className="group flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 hover:border-royal-600 transition-all shadow-sm"
                     >
-                      {isSubmitting ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <Send className="w-3.5 h-3.5" />
-                      )}
-                    </Button>
-                  </div>
-
-                  <AnimatePresence mode="wait">
-                    {commentFeedback === 'success' && (
-                      <motion.p
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0 }}
-                        className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 pt-0.5"
-                      >
-                        <Check className="w-3.5 h-3.5" />
-                        Commentaire publié dans le fil !
-                      </motion.p>
-                    )}
-                    {commentFeedback === 'error' && (
-                      <motion.p
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0 }}
-                        className="text-[11px] font-bold text-rose-600 dark:text-rose-400 pt-0.5"
-                      >
-                        Impossible de publier le commentaire pour le moment.
-                      </motion.p>
-                    )}
-                  </AnimatePresence>
-                </form>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-royal-600/10 text-royal-600 flex items-center justify-center shrink-0">
+                          <FileText className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                            {getPdfDisplayName(file, 'Document', i)}
+                          </p>
+                          <p className="text-[11px] text-slate-400">Télécharger PDF</p>
+                        </div>
+                      </div>
+                      <Download className="w-4 h-4 text-slate-400 group-hover:text-royal-600 shrink-0 transition-transform group-hover:translate-y-0.5" />
+                    </a>
+                  ))}
+                </div>
               </div>
-            </aside>
+            )}
+
+            {/* Photo Gallery */}
+            {hasGallery && (
+              <DetailGalleryLightbox
+                images={post.gallery}
+                title={post.title}
+                eyebrow="Captures du Terrain"
+                heading="Galerie Photo de l'Activité"
+              />
+            )}
           </div>
+
+          {/* RIGHT COLUMN: STICKY DISCUSSION SIDEBAR (4 COLUMNS) */}
+          <aside
+            id="comments-section"
+            className="lg:col-span-4 lg:sticky lg:top-24 scroll-mt-24"
+          >
+            <div className="rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 shadow-sm overflow-hidden flex flex-col lg:max-h-[720px]">
+              {/* Header */}
+              <div className="px-5 py-4 border-b border-slate-100 dark:border-white/5 bg-slate-50/70 dark:bg-slate-950/40 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-xl bg-royal-600/10 text-royal-600 dark:text-royal-400 flex items-center justify-center shrink-0">
+                    <MessageCircle className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="text-sm font-display font-bold text-slate-950 dark:text-white truncate">
+                      Discussion
+                    </h2>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      Contributions citoyennes
+                    </p>
+                  </div>
+                </div>
+
+                <span className="px-2.5 py-1 rounded-full bg-royal-600/10 text-royal-600 dark:text-royal-400 text-xs font-semibold shrink-0">
+                  {commentCount}
+                </span>
+              </div>
+
+              {/* Scrollable Comments Stream */}
+              <div className="flex-1 overflow-y-auto p-5 space-y-4 min-h-[220px] max-h-[380px] bg-slate-50/40 dark:bg-slate-950/20">
+                {!comments || comments.length === 0 ? (
+                  <div className="py-8 text-center px-3">
+                    <div className="w-10 h-10 rounded-2xl bg-royal-600/10 text-royal-600 flex items-center justify-center mx-auto mb-2.5">
+                      <MessageCircle className="w-5 h-5" />
+                    </div>
+                    <p className="text-xs font-semibold text-slate-900 dark:text-white mb-1">
+                      Aucune réaction pour le moment
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Partagez votre avis ci-dessous.
+                    </p>
+                  </div>
+                ) : (
+                  comments.map((comment) => {
+                    const hasMention = comment.content.startsWith('@');
+                    const firstSpaceIdx = comment.content.indexOf(' ');
+                    const mentionToken =
+                      hasMention && firstSpaceIdx > 1
+                        ? comment.content.slice(0, firstSpaceIdx)
+                        : null;
+                    const restContent = mentionToken
+                      ? comment.content.slice(firstSpaceIdx + 1)
+                      : comment.content;
+
+                    return (
+                      <div key={comment.id} className="flex items-start gap-3">
+                        <div className="w-8 h-8 rounded-full bg-royal-600 text-white flex items-center justify-center text-xs font-bold shrink-0">
+                          {comment.name.charAt(0).toUpperCase()}
+                        </div>
+
+                        <div className="flex-1 min-w-0">
+                          <div className="rounded-2xl rounded-tl-sm bg-white dark:bg-slate-900 px-3.5 py-2.5 border border-slate-200/70 dark:border-white/10 shadow-sm">
+                            <div className="flex items-center justify-between gap-2 mb-1">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <span className="text-xs font-semibold text-slate-950 dark:text-white truncate">
+                                  {comment.name}
+                                </span>
+                                {comment.isAdmin && (
+                                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-royal-600/10 text-royal-600 text-[10px] font-semibold shrink-0">
+                                    <ShieldCheck className="w-2.5 h-2.5" /> ADL
+                                  </span>
+                                )}
+                              </div>
+                              <span className="text-[11px] text-slate-400 shrink-0">
+                                {formatDate(comment.createdAt, 'dd MMM')}
+                              </span>
+                            </div>
+
+                            <p className="text-xs sm:text-[13px] text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line break-words">
+                              {mentionToken && (
+                                <span className="font-semibold text-royal-600 dark:text-royal-400 mr-1">
+                                  {mentionToken}
+                                </span>
+                              )}
+                              {restContent}
+                            </p>
+                          </div>
+
+                          <div className="flex items-center gap-3 mt-1 pl-1">
+                            <button
+                              type="button"
+                              onClick={() => handleReplyTo(comment.name)}
+                              className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 hover:text-royal-600 transition-colors"
+                            >
+                              <CornerDownRight className="w-3 h-3" />
+                              <span>Répondre</span>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              {/* Composer */}
+              <form
+                onSubmit={handleSubmitComment}
+                className="p-4 bg-white dark:bg-slate-900 border-t border-slate-200/80 dark:border-white/10 space-y-2.5"
+              >
+                <input
+                  id="comment-author-name"
+                  type="text"
+                  required
+                  placeholder="Votre nom complet *"
+                  value={commentName}
+                  onChange={(e) => setCommentName(e.target.value)}
+                  className="w-full h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-white/10 text-[16px] sm:text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-royal-600 transition-colors"
+                />
+
+                <div className="relative flex items-end gap-2">
+                  <textarea
+                    id="comment-form"
+                    ref={commentInputRef}
+                    required
+                    rows={2}
+                    placeholder="Ajouter un commentaire..."
+                    value={commentText}
+                    onChange={(e) => {
+                      setCommentText(e.target.value);
+                      e.target.style.height = 'auto';
+                      e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
+                    }}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-white/10 text-[16px] sm:text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-royal-600 transition-colors resize-none"
+                  />
+                  <Button
+                    type="submit"
+                    size="icon"
+                    disabled={isSubmitting || !commentText.trim() || !commentName.trim()}
+                    aria-label="Publier le commentaire"
+                    className="h-10 w-10 rounded-xl bg-royal-600 hover:bg-royal-500 text-white shrink-0 shadow-sm disabled:opacity-40"
+                  >
+                    {isSubmitting ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Send className="w-4 h-4" />
+                    )}
+                  </Button>
+                </div>
+
+                <AnimatePresence mode="wait">
+                  {commentFeedback === 'success' && (
+                    <motion.p
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      className="text-xs font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5"
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      Commentaire publié !
+                    </motion.p>
+                  )}
+                  {commentFeedback === 'error' && (
+                    <motion.p
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      className="text-xs font-medium text-rose-600 dark:text-rose-400"
+                    >
+                      Impossible de publier le commentaire pour le moment.
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+              </form>
+            </div>
+          </aside>
         </div>
       </section>
 
-      {/* ─── 4. RELATED ARTICLES (TIGER + DOTS TEXTURE MATCHED TO ACCUEIL) ─ */}
+      {/* ─── 3. RELATED ARTICLES ───────────────────────────────────────── */}
       {relatedPosts.length > 0 && (
-        <section className="py-24 lg:py-32 relative overflow-hidden bg-slate-50 dark:bg-slate-900/50 border-t border-slate-200/60 dark:border-white/5">
-          {/* Custom Code-Generated Texture: Tiger + Dots (Same as Accueil) */}
-          <div className="absolute inset-0 pointer-events-none opacity-[0.03] dark:opacity-[0.08] text-slate-950 dark:text-white">
-            <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <pattern
-                  id="blogDetailsDots"
-                  width="24"
-                  height="24"
-                  patternUnits="userSpaceOnUse"
-                >
-                  <circle cx="2" cy="2" r="1" fill="currentColor" />
-                </pattern>
-                <pattern
-                  id="blogDetailsTiger"
-                  width="120"
-                  height="120"
-                  patternUnits="userSpaceOnUse"
-                  patternTransform="rotate(35)"
-                >
-                  <path
-                    d="M0 20 Q 30 5, 60 20 T 120 20 M-20 60 Q 20 40, 50 65 T 130 55 M0 100 Q 40 85, 80 105 T 140 95"
-                    stroke="currentColor"
-                    strokeWidth="6"
-                    strokeLinecap="round"
-                    fill="none"
-                  />
-                </pattern>
-              </defs>
-              <rect width="100%" height="100%" fill="url(#blogDetailsDots)" />
-              <rect width="100%" height="100%" fill="url(#blogDetailsTiger)" />
-            </svg>
-          </div>
-
-          <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-            <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-8">
+        <section className="py-14 sm:py-20 bg-slate-50/70 dark:bg-slate-900/30 border-t border-slate-200/60 dark:border-white/5">
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-royal-600 mb-4">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-royal-600 dark:text-royal-400 mb-2">
                   Continuer l&apos;exploration
                 </p>
-                <h2 className="text-4xl md:text-6xl font-display font-bold uppercase tracking-tight text-slate-950 dark:text-white leading-[0.9]">
-                  À Lire <br /> Également
+                <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-slate-950 dark:text-white">
+                  À lire également
                 </h2>
               </div>
 
-              <Button
-                asChild
-                variant="outline"
-                className="rounded-full px-8 h-12 border-slate-200 dark:border-white/10 font-bold text-[10px] uppercase tracking-[0.2em] hover:bg-slate-950 hover:text-white dark:hover:bg-white dark:hover:text-black transition-all"
+              <Link
+                href="/blog"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-royal-600 dark:hover:text-royal-400 transition-colors group"
               >
-                <Link href="/blog">Tout le journal</Link>
-              </Button>
+                <span>Tout le journal</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
               {relatedPosts.map((item) => (
                 <BlogCard key={item.id} post={item} className="mb-0" />
               ))}

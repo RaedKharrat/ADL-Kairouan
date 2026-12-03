@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, BookOpen, ShieldCheck, Globe2, TrendingUp, ChevronRight, ChevronLeft, PlayCircle, Mail, Phone, MapPin, ChevronDown, Quote, Star, Users } from 'lucide-react';
+import { ArrowRight, BookOpen, ShieldCheck, Globe2, TrendingUp, ChevronRight, ChevronLeft, PlayCircle, Mail, Phone, MapPin, ChevronDown, Quote, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useQuery } from '@tanstack/react-query';
@@ -699,117 +699,77 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ─── NEON IMPACT DIVIDER ──────────────────────────────────────────── */}
-        <section className="relative py-32 bg-slate-950 dark:bg-white overflow-hidden transition-colors duration-1000">
-          {/* Ambient Neon Glow Blobs */}
-          <div className="absolute inset-0 pointer-events-none overflow-hidden">
-            <div className="absolute top-1/2 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-royal-600/8 dark:bg-royal-500/5 blur-[150px] animate-pulse-slow" />
-            <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] rounded-full bg-royal-500/5 dark:bg-royal-400/3 blur-[120px] animate-pulse-slow" style={{ animationDelay: '4s' }} />
-          </div>
+        {/* ─── IMPACT & CALL TO ACTION ───────────────────────────────────── */}
+        <section className="w-full px-4 sm:px-6 lg:px-8 py-10 sm:py-14 bg-background">
+          <div className="relative max-w-[1400px] mx-auto rounded-3xl lg:rounded-[2.5rem] bg-slate-950 dark:bg-white text-white dark:text-slate-950 border border-white/10 dark:border-slate-200 shadow-xl shadow-slate-950/10 dark:shadow-black/20 overflow-hidden transition-colors duration-300">
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.22)_1.25px,transparent_1.25px)] dark:bg-[radial-gradient(rgba(15,23,42,0.18)_1.25px,transparent_1.25px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_100%)] pointer-events-none"
+            />
 
-          {/* Neon Inner Shadows / Line Borders */}
-          <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-royal-900/20 dark:from-royal-500/10 to-transparent pointer-events-none" />
-          <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-royal-500/40 dark:via-royal-500/20 to-transparent" />
+            <div className="relative z-10 px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                {/* Statement */}
+                <div
+                  className={cn(
+                    'flex flex-col gap-4 sm:gap-5',
+                    stats && stats.length > 0
+                      ? 'lg:col-span-7'
+                      : 'lg:col-span-12 max-w-2xl mx-auto text-center items-center',
+                  )}
+                >
+                  <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold tracking-tight text-white dark:text-slate-950 leading-[1.1]">
+                    Le futur se dessine{' '}
+                    <span className="text-royal-400 dark:text-royal-600">maintenant.</span>
+                  </h2>
 
-          <div className="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-royal-900/20 dark:from-royal-500/10 to-transparent pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-royal-500/40 dark:via-royal-500/20 to-transparent" />
+                  <p className="text-sm sm:text-base text-slate-300 dark:text-slate-600 leading-relaxed max-w-xl">
+                    L&apos;ADL Tunisie contribue à la construction d&apos;une société locale inclusive et durable, en mobilisant jeunes, femmes, initiatives écologiques, culturelles et numériques.
+                  </p>
 
-          {/* Layered Motion Typography BG */}
-          <div className="absolute inset-0 flex flex-col justify-center gap-4 opacity-10 dark:opacity-10 pointer-events-none select-none">
-            <div className="flex whitespace-nowrap animate-marquee text-[12rem] font-display font-black uppercase tracking-tighter text-white dark:text-slate-950 leading-none">
-              <span>JEUNES &amp; FEMMES&nbsp;•&nbsp;CITOYENNETÉ ACTIVE&nbsp;•&nbsp;ÉGALITÉ DES CHANCES&nbsp;•&nbsp;DURABILITÉ&nbsp;•&nbsp;</span>
-              <span>JEUNES &amp; FEMMES&nbsp;•&nbsp;CITOYENNETÉ ACTIVE&nbsp;•&nbsp;ÉGALITÉ DES CHANCES&nbsp;•&nbsp;DURABILITÉ&nbsp;•&nbsp;</span>
-            </div>
-            <div className="flex whitespace-nowrap animate-marquee-reverse text-[12rem] font-display font-black uppercase tracking-tighter text-white dark:text-slate-950 leading-none opacity-50">
-              <span>INCLUSION ÉCONOMIQUE&nbsp;•&nbsp;COHÉSION SOCIALE&nbsp;•&nbsp;CULTURE &amp; NUMÉRIQUE&nbsp;•&nbsp;ADL TUNISIE&nbsp;•&nbsp;</span>
-              <span>INCLUSION ÉCONOMIQUE&nbsp;•&nbsp;COHÉSION SOCIALE&nbsp;•&nbsp;CULTURE &amp; NUMÉRIQUE&nbsp;•&nbsp;ADL TUNISIE&nbsp;•&nbsp;</span>
-            </div>
-          </div>
-
-          <div className="max-w-[1400px] mx-auto px-6 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
-
-              {/* LEFT — Statement */}
-              <div className="flex flex-col gap-8">
-                <div className="flex items-center gap-3">
-                  <div className="relative flex-shrink-0">
-                    <div className="w-2 h-2 rounded-full bg-royal-500 animate-pulse" />
-                    <div className="absolute inset-0 w-2 h-2 rounded-full bg-royal-400 blur-sm animate-pulse" />
+                  <div className="pt-2 flex flex-wrap items-center gap-3">
+                    <Link
+                      href="/projects"
+                      className="h-11 px-6 rounded-xl bg-white text-slate-950 dark:bg-slate-950 dark:text-white hover:bg-royal-500 hover:text-white dark:hover:bg-royal-600 dark:hover:text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+                    >
+                      <span>Voir les projets</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                    <Link
+                      href="/reports"
+                      className="h-11 px-6 rounded-xl border border-white/15 dark:border-slate-300 text-white dark:text-slate-800 hover:bg-white/10 dark:hover:bg-slate-100 text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+                    >
+                      <span>Rapports</span>
+                    </Link>
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-royal-500">Alliance pour le Développement Local</span>
                 </div>
 
-                <h3 className="text-6xl md:text-8xl font-display font-bold text-white dark:text-slate-950 uppercase tracking-tighter leading-[0.85]">
-                  Le futur<br />
-                  se dessine<br />
-                  <span className="relative inline-block">
-                    <span className="relative z-10 text-transparent bg-clip-text bg-gradient-to-r from-royal-400 via-royal-500 to-royal-600 dark:from-royal-500 dark:to-royal-700">maintenant.</span>
-                  </span>
-                </h3>
-
-                <p className="text-sm text-slate-400 dark:text-slate-500 font-light leading-relaxed max-w-sm">
-                  L&apos;ADL Tunisie contribue à la construction d&apos;une société locale inclusive et durable, en mobilisant jeunes, femmes, initiatives écologiques, culturelles et numériques.
-                </p>
-
-                <div className="flex flex-wrap items-center gap-4">
-                  <Link href="/projects" className="group inline-flex items-center gap-3 h-12 px-8 rounded-full bg-royal-600 hover:bg-royal-500 text-white text-[10px] font-bold uppercase tracking-widest transition-all duration-300 shadow-[0_0_0px_rgba(99,102,241,0)] hover:shadow-[0_0_30px_rgba(99,102,241,0.5)] dark:hover:shadow-[0_0_20px_rgba(99,102,241,0.2)]">
-                    Voir les projets
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                  </Link>
-                  <Link href="/reports" className="group inline-flex items-center gap-3 h-12 px-8 rounded-full border border-white/10 dark:border-slate-200 text-white/70 dark:text-slate-600 text-[10px] font-bold uppercase tracking-widest hover:border-royal-500/60 dark:hover:border-royal-500 hover:text-royal-400 dark:hover:text-royal-600 transition-all duration-300">
-                    Rapports
-                  </Link>
-                </div>
+                {/* Dynamic Stats Grid */}
+                {stats && stats.length > 0 && (
+                  <div className="lg:col-span-5 grid grid-cols-2 gap-3">
+                    {stats.slice(0, 3).map((s, idx) => (
+                      <div
+                        key={s.id}
+                        className={cn(
+                          'rounded-2xl bg-white/[0.06] dark:bg-slate-50 border border-white/10 dark:border-slate-200 p-5 sm:p-6',
+                          idx === 0 && stats.length >= 3 && 'col-span-2',
+                        )}
+                      >
+                        <div className="text-3xl sm:text-4xl font-display font-bold text-white dark:text-slate-950 leading-none">
+                          {s.value}
+                          {s.suffix || ''}
+                        </div>
+                        <div className="text-xs text-slate-300 dark:text-slate-600 mt-1.5">
+                          {s.label}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-
-              {/* RIGHT — Bento Stats Grid */}
-              <div className="grid grid-cols-2 gap-3">
-                {/* Stat Card 1 — wide */}
-                <div className="group col-span-2 relative overflow-hidden rounded-2xl border border-white/[0.06] dark:border-slate-100 bg-white/[0.03] dark:bg-slate-50/70 hover:bg-white/[0.07] dark:hover:bg-slate-50 p-8 transition-all duration-500 hover:border-royal-500/40 dark:hover:border-royal-500/30 cursor-default">
-                  <div className="absolute inset-0 bg-gradient-to-br from-royal-600/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-                  <div className="absolute top-5 right-5">
-                    <div className="w-2 h-2 rounded-full bg-royal-500/20 group-hover:bg-royal-400 group-hover:shadow-[0_0_12px_rgba(99,102,241,0.8)] transition-all duration-500" />
-                  </div>
-                  <div className="relative z-10 flex items-end justify-between gap-4">
-                    <div>
-                      <div className="text-6xl font-display font-bold text-white dark:text-slate-950 leading-none mb-1 group-hover:text-royal-400 dark:group-hover:text-royal-600 transition-colors duration-500">95%</div>
-                      <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Satisfaction Citoyenne</div>
-                    </div>
-                    <div className="w-14 h-14 flex-shrink-0 rounded-xl bg-royal-600/[0.08] dark:bg-royal-500/10 flex items-center justify-center border border-royal-500/10 group-hover:border-royal-500/50 group-hover:bg-royal-600/20 transition-all duration-500">
-                      <Users className="w-6 h-6 text-royal-500/50 group-hover:text-royal-400 transition-colors duration-300" />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Stat Card 2 */}
-                <div className="group relative overflow-hidden rounded-2xl border border-white/[0.06] dark:border-slate-100 bg-white/[0.03] dark:bg-slate-50/70 hover:bg-white/[0.07] dark:hover:bg-slate-50 p-8 transition-all duration-500 hover:border-royal-500/40 dark:hover:border-royal-500/30 cursor-default">
-                  <div className="absolute inset-0 bg-gradient-to-br from-royal-600/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-                  <div className="absolute top-4 right-4">
-                    <div className="w-1.5 h-1.5 rounded-full bg-royal-500/20 group-hover:bg-royal-400 group-hover:shadow-[0_0_8px_rgba(99,102,241,0.8)] transition-all duration-500" />
-                  </div>
-                  <div className="relative z-10">
-                    <div className="text-5xl font-display font-bold text-white dark:text-slate-950 leading-none mb-1 group-hover:text-royal-400 dark:group-hover:text-royal-600 transition-colors duration-500">124</div>
-                    <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Projets</div>
-                  </div>
-                </div>
-
-                {/* Stat Card 3 */}
-                <div className="group relative overflow-hidden rounded-2xl border border-white/[0.06] dark:border-slate-100 bg-white/[0.03] dark:bg-slate-50/70 hover:bg-white/[0.07] dark:hover:bg-slate-50 p-8 transition-all duration-500 hover:border-royal-500/40 dark:hover:border-royal-500/30 cursor-default">
-                  <div className="absolute inset-0 bg-gradient-to-br from-royal-600/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-                  <div className="absolute top-4 right-4">
-                    <div className="w-1.5 h-1.5 rounded-full bg-royal-500/20 group-hover:bg-royal-400 group-hover:shadow-[0_0_8px_rgba(99,102,241,0.8)] transition-all duration-500" />
-                  </div>
-                  <div className="relative z-10">
-                    <div className="text-5xl font-display font-bold text-white dark:text-slate-950 leading-none mb-1 group-hover:text-royal-400 dark:group-hover:text-royal-600 transition-colors duration-500">12k+</div>
-                    <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Citoyens</div>
-                  </div>
-                </div>
-              </div>
-
             </div>
           </div>
         </section>
-
         {/* ─── FAQ SECTION (MODERN ARCHITECTURAL) ─────────────────────────── */}
         <section className="faq-section py-32 bg-background relative overflow-hidden">
           <div className="container-tight px-6 relative z-10">

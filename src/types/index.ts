@@ -106,6 +106,15 @@ export interface Project {
   updatedAt: string;
 }
 
+export interface ProjectMediaItem {
+  id: string;
+  url: string;
+  alt: string;
+  projectId: string;
+  projectSlug: string;
+  projectTitle: string;
+}
+
 // ─── Partner ──────────────────────────────────────────────────────────────────
 export interface Partner {
   id: string;

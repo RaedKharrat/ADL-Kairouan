@@ -14,12 +14,14 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { createPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Politique de Confidentialité — ADL Tunisie',
+export const metadata: Metadata = createPageMetadata({
+  title: 'Politique de Confidentialité',
   description:
     "Comment l'ADL Tunisie collecte, protège et traite vos données personnelles, ainsi que notre gestion transparente des cookies et du stockage local.",
-};
+  path: '/privacy',
+});
 
 const SECTIONS = [
   { id: 'engagement', number: '01', title: 'Engagement & Cadre Légal' },
@@ -227,15 +229,15 @@ export default function PrivacyPage() {
                   Notre portail privilégie une navigation respectueuse de votre vie privée. Nous n&apos;utilisons <strong>aucun cookie publicitaire ni traceur de profilage tiers</strong>.
                 </p>
                 <p>
-                  Seul le stockage local technique du navigateur (<em>localStorage</em>) est utilisé pour mémoriser vos préférences strictement fonctionnelles :
+                  Le cookie technique <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs">adl_consent</code> mémorise votre choix de confidentialité pour une durée maximale de 6 mois. Les autres éléments utilisés restent strictement fonctionnels ou optionnels :
                 </p>
                 <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-600 dark:text-slate-400">
-                  <li>Votre préférence d&apos;affichage (mode clair ou sombre).</li>
-                  <li>Vos mentions « J&apos;aime » et articles sauvegardés localement pour votre confort de lecture.</li>
-                  <li>Le maintien sécurisé de la session lorsque les membres de l&apos;équipe accèdent à l&apos;espace d&apos;administration.</li>
+                  <li><strong>Essentiels :</strong> thème d&apos;affichage (clair/sombre), sécurité et session de l&apos;espace d&apos;administration.</li>
+                  <li><strong>Préférences locales (optionnel) :</strong> articles/projets sauvegardés et mentions « J&apos;aime » en stockage local (<em>localStorage</em>).</li>
+                  <li><strong>Médias externes (optionnel) :</strong> carte interactive Google Maps et lecteurs vidéo YouTube/Vimeo intégrés sur demande.</li>
                 </ul>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Vous pouvez effacer ces données à tout moment directement depuis les paramètres de votre navigateur.
+                  Vous pouvez modifier ou révoquer votre choix à tout moment via le lien « Gérer les cookies » en pied de page, ou effacer vos données depuis les paramètres de votre navigateur.
                 </p>
               </div>
             </article>

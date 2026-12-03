@@ -6,6 +6,7 @@ import api, { endpoints } from '@/lib/api';
 import { Partner, TeamMember } from '@/types';
 import { getImageUrl, cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PageHeader } from '@/components/layout/PageHeader';
 import React from 'react';
 
 export default function AboutPage() {
@@ -24,49 +25,20 @@ export default function AboutPage() {
 
   return (
     <div className="pb-32 bg-background">
-      {/* ─── HERO SECTION (ARCHITECTURAL) ─────────────────────────────── */}
-      <section className="relative w-full px-4 lg:px-8 pt-4 pb-12">
-        <div className="relative w-full min-h-[60vh] lg:min-h-[70vh] bg-slate-950 dark:bg-white rounded-[3rem] lg:rounded-[4rem] flex flex-col items-center justify-center overflow-hidden border border-white/10 dark:border-slate-200 shadow-xl shadow-royal-900/5">
-
-          {/* Layer 1: Subtle Mesh Gradients (Professional depth) */}
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            <div className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] bg-royal-600/10 dark:bg-royal-600/5 rounded-full blur-[120px]"></div>
-            <div className="absolute -bottom-[20%] -right-[10%] w-[60%] h-[60%] bg-blue-400/10 dark:bg-blue-400/5 rounded-full blur-[120px]"></div>
-          </div>
-
-          {/* Layer 2: Primary Architectural DOTS Pattern (Inverted) */}
-          <div className="absolute inset-0 bg-[radial-gradient(#ffffff_2px,transparent_2px)] dark:bg-[radial-gradient(#e5e7eb_2px,transparent_2px)] [background-size:32px_32px] opacity-20 dark:opacity-60"></div>
-
-          <div className="max-w-[1400px] px-6 lg:px-12 mx-auto relative z-10 text-center flex flex-col items-center">
-            <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-royal-600/5 border border-royal-600/10 mb-10 animate-fade-in">
-              <div className="w-2 h-2 rounded-full bg-royal-600 animate-pulse"></div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-royal-600">Statuts &amp; Objectifs</span>
-            </div>
-
-            <h1 className="text-4xl md:text-6xl font-display font-bold uppercase tracking-tight text-white dark:text-slate-950 leading-[1.1] mb-8 animate-fade-in-up">
-              Alliance pour le <br /> <span className="text-royal-600">Développement Local</span>
-            </h1>
-
-            <p className="text-base md:text-lg text-slate-300 dark:text-slate-500 max-w-2xl mx-auto leading-relaxed font-light animate-fade-in px-4">
-              L&apos;Alliance pour le Développement Local - Tunisie (ADL Tunisie), soumise au décret-loi n° 2011-88 du 24 septembre 2011, œuvre pour contribuer à la construction d&apos;une société locale inclusive et durable.
-            </p>
-
-            {/* Social Proof / Friendly Factor */}
-            <div className="mt-16 flex flex-col md:flex-row items-center justify-center gap-6 animate-fade-in" style={{ animationDelay: '0.5s' }}>
-              <div className="flex -space-x-3">
-                {[1, 2, 3, 4].map((i) => (
-                  <div key={i} className="w-10 h-10 rounded-full border-2 border-white dark:border-slate-900 overflow-hidden shadow-lg">
-                    <img src={`https://i.pravatar.cc/100?img=${i + 15}`} alt="Expert" className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-500" />
-                  </div>
-                ))}
-              </div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">
-                <span className="text-white dark:text-slate-950">+50 Experts</span> à votre service
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* ─── HEADER ─────────────────────────────────────────────────────── */}
+      <PageHeader
+        title="À Propos"
+        highlight="d'ADL Tunisie"
+        description="L'Alliance pour le Développement Local - Tunisie (ADL Tunisie), association régie par le décret-loi n° 2011-88, œuvre pour une société locale inclusive et durable."
+        meta={[
+          ...(teamMembers?.length
+            ? [{ value: String(teamMembers.length), label: teamMembers.length > 1 ? 'Membres' : 'Membre' }]
+            : []),
+          ...(partners?.length
+            ? [{ value: String(partners.length), label: partners.length > 1 ? 'Partenaires' : 'Partenaire' }]
+            : []),
+        ]}
+      />
 
       {/* ─── STORY SECTION (ASYMMETRICAL) ────────────────────────────── */}
       <section className="py-32 relative overflow-hidden">

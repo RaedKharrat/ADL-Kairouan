@@ -18,10 +18,19 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 
 // ─── Response interceptor — refresh token on 401 ───────────────────────────
 let isRefreshing = false;
-let queue: Array<(token: string) => void> = [];
+let queue: Array<{
+  resolve: (token: string) => void;
+  reject: (err: unknown) => void;
+}> = [];
 
-function processQueue(token: string) {
-  queue.forEach((resolve) => resolve(token));
+function processQueue(token: string | null, error?: unknown) {
+  queue.forEach(({ resolve, reject }) => {
+    if (token) {
+      resolve(token);
+    } else {
+      reject(error ?? new Error('Token refresh failed'));
+    }
+  });
   queue = [];
 }
 
@@ -43,14 +52,23 @@ api.interceptors.response.use(
     return response;
   },
   async (error: AxiosError) => {
-    const original = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
+    const original = error.config as (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
 
-    if (error.response?.status === 401 && !original._retry) {
+    if (
+      error.response?.status === 401 &&
+      original &&
+      !original._retry &&
+      !original.url?.includes('/auth/login') &&
+      !original.url?.includes('/auth/refresh')
+    ) {
       if (isRefreshing) {
-        return new Promise((resolve) => {
-          queue.push((token) => {
-            original.headers.Authorization = `Bearer ${token}`;
-            resolve(api(original));
+        return new Promise((resolve, reject) => {
+          queue.push({
+            resolve: (token) => {
+              original.headers.Authorization = `Bearer ${token}`;
+              resolve(api(original));
+            },
+            reject,
           });
         });
       }
@@ -67,20 +85,33 @@ api.interceptors.response.use(
           { withCredentials: true },
         );
         const { accessToken, refreshToken: newRefreshToken } = data.data || {};
-        if (accessToken) {
-          Cookies.set('access_token', accessToken, { expires: 1, secure: isSecure, sameSite: 'strict' });
+        if (!accessToken) {
+          throw new Error('Refresh response missing accessToken');
         }
+        Cookies.set('access_token', accessToken, { expires: 1, secure: isSecure, sameSite: 'strict' });
         if (newRefreshToken) {
           Cookies.set('refresh_token', newRefreshToken, { expires: 7, secure: isSecure, sameSite: 'strict' });
         }
         processQueue(accessToken);
         original.headers.Authorization = `Bearer ${accessToken}`;
         return api(original);
-      } catch {
-        queue = [];
+      } catch (refreshError) {
+        processQueue(null, refreshError);
         Cookies.remove('access_token');
         Cookies.remove('refresh_token');
-        if (typeof window !== 'undefined') window.location.href = '/admin/login';
+        if (typeof window !== 'undefined') {
+          try {
+            localStorage.removeItem('auth-storage');
+          } catch {
+            // ignore storage errors
+          }
+          if (
+            window.location.pathname.startsWith('/admin') &&
+            window.location.pathname !== '/admin/login'
+          ) {
+            window.location.href = '/admin/login';
+          }
+        }
         return Promise.reject(error);
       } finally {
         isRefreshing = false;

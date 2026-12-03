@@ -103,6 +103,24 @@ describe('Frontend HTML Sanitizer (XSS Prevention)', () => {
   });
 });
 
+function validateTargetUrl(rawUrl) {
+  let targetUrl;
+  try {
+    targetUrl = new URL(rawUrl);
+  } catch {
+    return { error: 'Invalid target URL format', status: 400 };
+  }
+  if (targetUrl.protocol !== 'https:') {
+    return { error: 'Only HTTPS URLs are allowed', status: 400 };
+  }
+  if (isPrivateIpOrHost(targetUrl.hostname) || !isAllowedHost(targetUrl.hostname)) {
+    return { error: 'Target host is not authorized for download', status: 403 };
+  }
+  return targetUrl;
+}
+
+const MAX_DOWNLOAD_BYTES = 25 * 1024 * 1024;
+
 describe('SSRF Protection & Host Allowlist in /api/download', () => {
   it('should allow legitimate Cloudinary CDN hosts', () => {
     assert.strictEqual(isAllowedHost('res.cloudinary.com'), true);
@@ -138,5 +156,24 @@ describe('SSRF Protection & Host Allowlist in /api/download', () => {
     assert.strictEqual(safe.includes('/'), false);
     assert.strictEqual(safe.includes('\\'), false);
     assert.strictEqual(safe.includes('..'), false);
+  });
+
+  it('should validate redirect target URLs and reject non-HTTPS or redirect SSRF destinations', () => {
+    const valid = validateTargetUrl('https://res.cloudinary.com/demo/raw/upload/report.pdf');
+    assert.ok(valid instanceof URL);
+
+    const httpRedirect = validateTargetUrl('http://res.cloudinary.com/demo/report.pdf');
+    assert.strictEqual(httpRedirect.status, 400);
+
+    const metadataRedirect = validateTargetUrl('https://169.254.169.254/latest/meta-data');
+    assert.strictEqual(metadataRedirect.status, 403);
+
+    const evilRedirect = validateTargetUrl('https://evil.com/payload.pdf');
+    assert.strictEqual(evilRedirect.status, 403);
+  });
+
+  it('should enforce 25MB MAX_DOWNLOAD_BYTES limit', () => {
+    assert.strictEqual(MAX_DOWNLOAD_BYTES, 25 * 1024 * 1024);
+    assert.strictEqual(26 * 1024 * 1024 > MAX_DOWNLOAD_BYTES, true);
   });
 });

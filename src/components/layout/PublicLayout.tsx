@@ -12,6 +12,11 @@ const ChatbotAI = dynamic(
   { ssr: false }
 );
 
+const CookieConsent = dynamic(
+  () => import('./CookieConsent').then((mod) => mod.CookieConsent),
+  { ssr: false }
+);
+
 export function PublicLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isAdminRoute = pathname?.startsWith('/admin');
@@ -27,6 +32,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
         {children}
       </div>
       <ChatbotAI />
+      <CookieConsent />
       <Footer />
     </>
   );

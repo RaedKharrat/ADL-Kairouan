@@ -1,21 +1,42 @@
 'use client';
 
-import { Search, BookOpen, LayoutGrid, List, Image as ImageIcon, Video as VideoIcon, PlayCircle, X, Loader2, Plus, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  BookOpen,
+  LayoutGrid,
+  List,
+  PlayCircle,
+  X,
+  Loader2,
+  Plus,
+  ChevronLeft,
+  ChevronRight,
+  ArrowUpRight,
+} from 'lucide-react';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import api, { endpoints } from '@/lib/api';
-import { Project, ProjectCategory, PaginatedData, MediaItem, Video } from '@/types';
+import { Project, ProjectCategory, PaginatedData, ProjectMediaItem, Video } from '@/types';
 import { ProjectCard, ProjectSkeleton } from '@/components/layout/ProjectCard';
 import { getImageUrl, cn } from '@/lib/utils';
 import React from 'react';
+
+function shuffleItems<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
 
 export default function ProjectsPage() {
   const [search, setSearch] = React.useState('');
   const [selectedCategory, setSelectedCategory] = React.useState<string | null>(null);
   const [layout, setLayout] = React.useState<'grid' | 'row'>('grid');
   const [selectedVideo, setSelectedVideo] = React.useState<Video | null>(null);
-  const [selectedImage, setSelectedImage] = React.useState<MediaItem | null>(null);
+  const [selectedImageIndex, setSelectedImageIndex] = React.useState<number | null>(null);
   const limit = 8;
 
   // 1. Fetch Categories
@@ -50,99 +71,126 @@ export default function ProjectsPage() {
     getNextPageParam: (lastPage) => lastPage.hasNext ? lastPage.page + 1 : undefined,
   });
 
-  const allProjects = data?.pages.flatMap(page => page.items) || [];
+  const allProjects = React.useMemo(
+    () => data?.pages.flatMap((page) => page.items) ?? [],
+    [data]
+  );
 
-  // 3. Fetch Mediatheque Data
-  const { data: mediaItems } = useQuery<PaginatedData<MediaItem>>({
-    queryKey: ['media-mediatheque'],
-    queryFn: async () => (await api.get(`${endpoints.media}/public?limit=8`)).data.data
+  // 3. Fetch random images strictly from published projects (max 15)
+  const { data: projectMediaResponse } = useQuery<{ items: ProjectMediaItem[]; total: number }>({
+    queryKey: ['projects-public-media'],
+    queryFn: async () => (await api.get(`${endpoints.projects}/public/media`, { params: { limit: 15 } })).data.data,
+    refetchOnWindowFocus: false,
   });
+
+  const projectMedia = React.useMemo<ProjectMediaItem[]>(() => {
+    const remoteItems = projectMediaResponse?.items;
+    if (remoteItems && remoteItems.length > 0) {
+      return remoteItems.slice(0, 15);
+    }
+
+    // Fallback strictly from loaded projects (coverImage + gallery), never unrelated media
+    const byUrl = new Map<string, ProjectMediaItem>();
+    for (const project of allProjects) {
+      const candidates = [project.coverImage, ...(project.gallery || [])];
+      for (const rawUrl of candidates) {
+        const url = typeof rawUrl === 'string' ? rawUrl.trim() : '';
+        if (!url || byUrl.has(url)) continue;
+        byUrl.set(url, {
+          id: `${project.id}:${byUrl.size}`,
+          url,
+          alt: project.title,
+          projectId: project.id,
+          projectSlug: project.slug,
+          projectTitle: project.title,
+        });
+      }
+    }
+    return shuffleItems(Array.from(byUrl.values())).slice(0, 15);
+  }, [projectMediaResponse?.items, allProjects]);
+
+  React.useEffect(() => {
+    if (selectedImageIndex === null) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedImageIndex(null);
+      if (e.key === 'ArrowRight') {
+        setSelectedImageIndex((prev) =>
+          prev === null || projectMedia.length === 0 ? null : (prev + 1) % projectMedia.length
+        );
+      }
+      if (e.key === 'ArrowLeft') {
+        setSelectedImageIndex((prev) =>
+          prev === null || projectMedia.length === 0
+            ? null
+            : (prev - 1 + projectMedia.length) % projectMedia.length
+        );
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedImageIndex, projectMedia.length]);
+
+  const activeGalleryImage =
+    selectedImageIndex !== null && projectMedia[selectedImageIndex]
+      ? projectMedia[selectedImageIndex]
+      : null;
 
   const { data: videoItems } = useQuery<PaginatedData<Video>>({
     queryKey: ['videos-mediatheque'],
     queryFn: async () => (await api.get(`${endpoints.videos}/public?limit=12`)).data.data
   });
 
+  const totalProjectsCount = data?.pages?.[0]?.total;
+
   return (
     <div className="pb-20 bg-background">
-      {/* ─── HERO SECTION (ARCHITECTURAL) ─────────────────────────────── */}
-      <section className="relative w-full px-4 lg:px-8 pt-4 pb-12">
-        <div className="relative w-full min-h-[60vh] lg:min-h-[70vh] bg-slate-950 dark:bg-white rounded-[3rem] lg:rounded-[4rem] flex flex-col items-center justify-center overflow-hidden border border-white/10 dark:border-slate-200 shadow-xl shadow-royal-900/5">
-          
-          {/* Layer 1: Subtle Mesh Gradients */}
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            <div className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] bg-royal-600/10 dark:bg-royal-600/5 rounded-full blur-[120px]"></div>
-            <div className="absolute -bottom-[20%] -right-[10%] w-[60%] h-[60%] bg-blue-400/10 dark:bg-blue-400/5 rounded-full blur-[120px]"></div>
-          </div>
+      {/* ─── HEADER ─────────────────────────────────────────────────────── */}
+      <PageHeader
+        title="Nos"
+        highlight="Projets"
+        description="Découvrez les projets et initiatives menés sur le terrain par l'ADL Tunisie."
+        search={{
+          value: search,
+          onChange: setSearch,
+          placeholder: 'Explorer nos projets...',
+          ariaLabel: 'Rechercher un projet',
+        }}
+        meta={[
+          ...(typeof totalProjectsCount === 'number' && totalProjectsCount > 0
+            ? [{ value: String(totalProjectsCount), label: totalProjectsCount > 1 ? 'Projets' : 'Projet' }]
+            : []),
+          ...(categories?.length
+            ? [{ value: String(categories.length), label: categories.length > 1 ? 'Catégories' : 'Catégorie' }]
+            : []),
+        ]}
+      />
 
-          {/* Layer 2: Primary Architectural DOTS Pattern */}
-          <div className="absolute inset-0 bg-[radial-gradient(#ffffff_2px,transparent_2px)] dark:bg-[radial-gradient(#e5e7eb_2px,transparent_2px)] [background-size:32px_32px] opacity-20 dark:opacity-60"></div>
-          
-          <div className="max-w-[1400px] px-6 lg:px-12 mx-auto relative z-10 text-center flex flex-col items-center">
-            <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-royal-600/5 border border-royal-600/10 mb-10 animate-fade-in">
-              <div className="w-2 h-2 rounded-full bg-royal-600 animate-pulse"></div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-royal-600">Réalisations & Impact</span>
-            </div>
-            
-            <h1 className="text-4xl md:text-6xl font-display font-bold uppercase tracking-tight text-white dark:text-slate-950 leading-[1.1] mb-8 animate-fade-in-up">
-              Société Locale <br /> <span className="text-royal-600">Inclusive &amp; Durable</span>
-            </h1>
-            
-            <p className="text-base md:text-lg text-slate-300 dark:text-slate-500 max-w-2xl mx-auto leading-relaxed font-light animate-fade-in px-4 mb-10">
-              Découvrez nos initiatives en faveur des jeunes et des femmes, de l&apos;inclusion économique, de la citoyenneté active, de l&apos;environnement et de l&apos;innovation culturelle et numérique.
-            </p>
-
-            <div className="relative w-full max-w-xl mx-auto group mb-12">
-              <Search className="absolute left-6 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-royal-600 transition-colors" />
-              <Input 
-                placeholder="Explorer nos projets..." 
-                className="pl-14 h-16 rounded-full bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 text-lg focus-visible:ring-royal-600 shadow-xl shadow-royal-900/5"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-
-            {/* Social Proof */}
-            <div className="flex flex-col md:flex-row items-center justify-center gap-6 animate-fade-in" style={{ animationDelay: '0.5s' }}>
-              <div className="flex -space-x-3">
-                {[1, 2, 3, 4].map((i) => (
-                  <div key={i} className="w-10 h-10 rounded-full border-2 border-white dark:border-slate-900 overflow-hidden shadow-lg">
-                    <img src={`https://i.pravatar.cc/100?img=${i + 30}`} alt="Expert" className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-500" />
-                  </div>
-                ))}
-              </div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">
-                <span className="text-white dark:text-slate-950">+45 Projets</span> livrés avec succès
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="max-w-[1400px] px-6 lg:px-12 mx-auto mt-8">
+      <div className="max-w-[1400px] px-4 sm:px-6 lg:px-8 mx-auto mt-2">
         {/* Toolbar */}
-        <div className="flex flex-col lg:flex-row gap-8 items-center justify-between mb-8">
-          <div className="flex flex-wrap gap-3 justify-center">
-            <button 
+        <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 items-stretch lg:items-center justify-between mb-8 pb-6 border-b border-slate-100 dark:border-white/5">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 sm:flex-wrap sm:overflow-visible scrollbar-none">
+            <button
+              type="button"
               onClick={() => setSelectedCategory('all')}
               className={cn(
-                "px-8 py-3 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] border transition-all duration-300",
-                selectedCategory === 'all' || !selectedCategory 
-                  ? "bg-slate-950 text-white border-slate-950 dark:bg-white dark:text-slate-950 dark:border-white shadow-lg" 
-                  : "bg-transparent text-slate-500 border-slate-200 hover:border-slate-400 dark:border-white/10 dark:hover:border-white/30"
+                'h-9 sm:h-10 px-4 rounded-full text-xs font-medium border transition-all duration-200 shrink-0',
+                selectedCategory === 'all' || !selectedCategory
+                  ? 'bg-slate-950 text-white border-slate-950 dark:bg-white dark:text-slate-950 dark:border-white shadow-sm'
+                  : 'bg-white dark:bg-slate-900/50 text-slate-600 dark:text-slate-400 border-slate-200/80 dark:border-white/10 hover:border-royal-600 hover:text-royal-600'
               )}
             >
               Tous les Projets
             </button>
             {categories?.map((cat) => (
-              <button 
+              <button
+                type="button"
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
                 className={cn(
-                  "px-8 py-3 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] border transition-all duration-300",
-                  selectedCategory === cat.id 
-                    ? "bg-slate-950 text-white border-slate-950 dark:bg-white dark:text-slate-950 dark:border-white shadow-lg" 
-                    : "bg-transparent text-slate-500 border-slate-200 hover:border-slate-400 dark:border-white/10 dark:hover:border-white/30"
+                  'h-9 sm:h-10 px-4 rounded-full text-xs font-medium border transition-all duration-200 shrink-0',
+                  selectedCategory === cat.id
+                    ? 'bg-slate-950 text-white border-slate-950 dark:bg-white dark:text-slate-950 dark:border-white shadow-sm'
+                    : 'bg-white dark:bg-slate-900/50 text-slate-600 dark:text-slate-400 border-slate-200/80 dark:border-white/10 hover:border-royal-600 hover:text-royal-600'
                 )}
               >
                 {cat.name}
@@ -150,25 +198,31 @@ export default function ProjectsPage() {
             ))}
           </div>
 
-          <div className="flex items-center gap-2 p-1.5 bg-slate-50 dark:bg-slate-900/50 rounded-full border border-slate-200/50 dark:border-white/5 shadow-sm">
-            <button 
-              onClick={() => setLayout('grid')}
-              className={cn(
-                "w-10 h-10 rounded-full flex items-center justify-center transition-all duration-500",
-                layout === 'grid' ? "bg-white dark:bg-slate-800 text-royal-600 shadow-lg" : "text-slate-400 hover:text-slate-600"
-              )}
-            >
-              <LayoutGrid className="w-4 h-4" />
-            </button>
-            <button 
-              onClick={() => setLayout('row')}
-              className={cn(
-                "w-10 h-10 rounded-full flex items-center justify-center transition-all duration-500",
-                layout === 'row' ? "bg-white dark:bg-slate-800 text-royal-600 shadow-lg" : "text-slate-400 hover:text-slate-600"
-              )}
-            >
-              <List className="w-4 h-4" />
-            </button>
+          <div className="flex items-center justify-end shrink-0">
+            <div className="flex items-center gap-1 p-1 bg-slate-100/80 dark:bg-slate-900/60 rounded-full border border-slate-200/60 dark:border-white/10">
+              <button
+                type="button"
+                onClick={() => setLayout('grid')}
+                aria-label="Affichage en grille"
+                className={cn(
+                  'w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all duration-200',
+                  layout === 'grid' ? 'bg-white dark:bg-slate-800 text-royal-600 shadow-sm' : 'text-slate-400 hover:text-slate-700 dark:hover:text-white'
+                )}
+              >
+                <LayoutGrid className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setLayout('row')}
+                aria-label="Affichage en liste"
+                className={cn(
+                  'w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all duration-200',
+                  layout === 'row' ? 'bg-white dark:bg-slate-800 text-royal-600 shadow-sm' : 'text-slate-400 hover:text-slate-700 dark:hover:text-white'
+                )}
+              >
+                <List className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -272,133 +326,130 @@ export default function ProjectsPage() {
         <div className="absolute right-0 top-0 bottom-0 w-32 md:w-64 z-10 bg-gradient-to-l from-slate-950 dark:from-white to-transparent pointer-events-none" />
       </section>
 
-      {/* ─── MEDIATHEQUE SECTION ───────────────────────────────────── */}
-      <section className="mt-16 pt-12 border-t border-slate-100 dark:border-white/5">
-        <div className="max-w-[1400px] px-6 lg:px-12 mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-10">
-            <div className="max-w-3xl">
-              <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-royal-600 mb-6">Médiathèque</p>
-              <h2 className="text-5xl md:text-7xl font-display font-bold uppercase tracking-tighter text-slate-950 dark:text-white leading-[0.85]">Immersion <br /> Visuelle</h2>
-            </div>
-            <div className="flex flex-col gap-2">
-              <p className="text-sm text-slate-500 dark:text-slate-400 font-light max-w-[280px]">
-                Explorez l'impact de nos actions à travers notre galerie de photos et vidéos autorisées.
-              </p>
-              <div className="flex items-center gap-4 pt-4">
-                <div className="w-12 h-[1px] bg-royal-600" />
-                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-950 dark:text-white">Documents Officiels</span>
-              </div>
-            </div>
-          </div>
+      {/* ─── PROJECT MEDIA & VIDEOS SECTION ────────────────────────── */}
+      {(projectMedia.length > 0 || (videoItems?.items?.length ?? 0) > 0) && (
+        <section className="mt-16 pt-12 border-t border-slate-100 dark:border-white/5">
+          <div className="max-w-[1400px] px-4 sm:px-6 lg:px-8 mx-auto space-y-16">
+            {/* Project-Only Random 15-Photo Gallery */}
+            {projectMedia.length > 0 && (
+              <div>
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                  <div>
+                    <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-slate-950 dark:text-white">
+                      Galerie des Projets
+                    </h2>
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                      Aperçu visuel issu exclusivement de nos réalisations sur le terrain.
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center self-start sm:self-auto px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 text-xs font-medium text-slate-600 dark:text-slate-300">
+                    {projectMedia.length} {projectMedia.length > 1 ? 'photos' : 'photo'}
+                  </span>
+                </div>
 
-          {/* Unified Media & Video Gallery */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-16">
-            {mediaItems?.items?.slice(0, 4).map((item) => (
-              <div 
-                key={item.id} 
-                onClick={() => setSelectedImage(item)}
-                className="group relative aspect-[4/5] rounded-[2.5rem] overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200/50 dark:border-white/5 cursor-pointer shadow-sm hover:shadow-xl hover:shadow-royal-900/5 transition-all duration-700"
-              >
-                <img 
-                  src={getImageUrl(item.url)} 
-                  alt={item.alt || 'Media'} 
-                  className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-[1.5s]" 
-                />
-                <div className="absolute inset-0 bg-slate-950/20 group-hover:bg-transparent transition-all duration-700" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-                <div className="absolute bottom-6 left-6 opacity-0 group-hover:opacity-100 transition-all duration-700 translate-y-4 group-hover:translate-y-0">
-                  <ImageIcon className="w-5 h-5 text-white" />
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+                  {projectMedia.map((item, idx) => (
+                    <button
+                      type="button"
+                      key={item.id}
+                      onClick={() => setSelectedImageIndex(idx)}
+                      className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200/70 dark:border-white/10 cursor-pointer shadow-sm hover:shadow-lg transition-all duration-300 text-left focus:outline-none focus:ring-2 focus:ring-royal-600"
+                    >
+                      <img
+                        src={getImageUrl(item.url)}
+                        alt={item.alt || item.projectTitle}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3">
+                        <span className="text-xs font-medium text-white line-clamp-2">
+                          {item.projectTitle}
+                        </span>
+                      </div>
+                    </button>
+                  ))}
                 </div>
               </div>
-            ))}
-          </div>
+            )}
 
-          <div className="relative group/videos">
-            {/* Navigation Arrows for Horizontal Scroll */}
-            <div className="absolute top-[40%] -translate-y-1/2 -left-4 lg:-left-12 z-30 opacity-0 group-hover/videos:opacity-100 transition-all duration-500 hidden md:block">
-              <button 
-                onClick={() => {
-                  const el = document.getElementById('videos-scroll-grid');
-                  el?.scrollBy({ left: -450, behavior: 'smooth' });
-                }}
-                className="w-14 h-14 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-950 dark:text-white hover:bg-royal-600 hover:text-white transition-all shadow-xl"
-              >
-                <ChevronLeft className="w-6 h-6" />
-              </button>
-            </div>
-            
-            <div className="absolute top-[40%] -translate-y-1/2 -right-4 lg:-right-12 z-30 opacity-0 group-hover/videos:opacity-100 transition-all duration-500 hidden md:block">
-              <button 
-                onClick={() => {
-                  const el = document.getElementById('videos-scroll-grid');
-                  el?.scrollBy({ left: 450, behavior: 'smooth' });
-                }}
-                className="w-14 h-14 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-950 dark:text-white hover:bg-royal-600 hover:text-white transition-all shadow-xl"
-              >
-                <ChevronRight className="w-6 h-6" />
-              </button>
-            </div>
+            {/* Video Carousel (if any) */}
+            {(videoItems?.items?.length ?? 0) > 0 && (
+              <div className="relative group/videos">
+                <div className="mb-8">
+                  <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-slate-950 dark:text-white">
+                    Reportages Vidéo
+                  </h2>
+                </div>
 
-            <div 
-              id="videos-scroll-grid" 
-              className="flex overflow-x-auto gap-8 md:gap-12 pb-12 snap-x snap-mandatory hide-scrollbar scroll-smooth px-1"
-            >
-              {videoItems?.items?.map((video) => (
-                <div 
-                  key={video.id} 
-                  className="group cursor-pointer shrink-0 w-[85vw] md:w-[450px] snap-center"
-                  onClick={() => setSelectedVideo(video)}
+                {/* Navigation Arrows for Horizontal Scroll */}
+                <div className="absolute top-[48%] -translate-y-1/2 -left-4 lg:-left-6 z-30 opacity-0 group-hover/videos:opacity-100 transition-all duration-300 hidden md:block">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const el = document.getElementById('videos-scroll-grid');
+                      el?.scrollBy({ left: -450, behavior: 'smooth' });
+                    }}
+                    aria-label="Vidéos précédentes"
+                    className="w-12 h-12 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-950 dark:text-white hover:bg-royal-600 hover:text-white transition-all shadow-lg"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="absolute top-[48%] -translate-y-1/2 -right-4 lg:-right-6 z-30 opacity-0 group-hover/videos:opacity-100 transition-all duration-300 hidden md:block">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const el = document.getElementById('videos-scroll-grid');
+                      el?.scrollBy({ left: 450, behavior: 'smooth' });
+                    }}
+                    aria-label="Vidéos suivantes"
+                    className="w-12 h-12 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-950 dark:text-white hover:bg-royal-600 hover:text-white transition-all shadow-lg"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div
+                  id="videos-scroll-grid"
+                  className="flex overflow-x-auto gap-6 md:gap-8 pb-6 snap-x snap-mandatory hide-scrollbar scroll-smooth px-1"
                 >
-                  <div className="relative aspect-video rounded-[3rem] overflow-hidden mb-8 bg-slate-100 dark:bg-slate-900 border border-slate-200/50 dark:border-white/5 shadow-sm group-hover:shadow-2xl group-hover:shadow-royal-900/10 transition-all duration-700">
-                    <img 
-                      src={video.thumbnail || "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?q=80&w=2070&auto=format&fit=crop"} 
-                      alt={video.title} 
-                      className="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-[1.5s] group-hover:scale-105" 
-                    />
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-20 h-20 rounded-full bg-white/20 backdrop-blur-xl border border-white/30 flex items-center justify-center group-hover:scale-110 group-hover:bg-royal-600 group-hover:border-royal-600 transition-all duration-700 shadow-2xl">
-                        <PlayCircle className="w-10 h-10 text-white fill-current" />
+                  {videoItems?.items?.map((video) => (
+                    <div
+                      key={video.id}
+                      className="group cursor-pointer shrink-0 w-[85vw] md:w-[420px] snap-center"
+                      onClick={() => setSelectedVideo(video)}
+                    >
+                      <div className="relative aspect-video rounded-3xl overflow-hidden mb-4 bg-slate-100 dark:bg-slate-900 border border-slate-200/70 dark:border-white/10 shadow-sm group-hover:shadow-xl transition-all duration-500">
+                        <img
+                          src={video.thumbnail || "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?q=80&w=2070&auto=format&fit=crop"}
+                          alt={video.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                        />
+                        <div className="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/10 transition-colors flex items-center justify-center">
+                          <div className="w-16 h-16 rounded-full bg-white/25 backdrop-blur-md border border-white/30 flex items-center justify-center group-hover:scale-110 group-hover:bg-royal-600 group-hover:border-royal-600 transition-all duration-300 shadow-lg">
+                            <PlayCircle className="w-8 h-8 text-white fill-current" />
+                          </div>
+                        </div>
+                      </div>
+                      <div className="px-1">
+                        <h3 className="text-lg font-display font-bold tracking-tight text-slate-950 dark:text-white group-hover:text-royal-600 transition-colors mb-1">
+                          {video.title}
+                        </h3>
+                        {video.duration && video.duration !== '00:00' && (
+                          <span className="text-xs text-slate-500 dark:text-slate-400">
+                            {video.duration}
+                          </span>
+                        )}
                       </div>
                     </div>
-                    <div className="absolute inset-0 bg-royal-600/5 mix-blend-multiply group-hover:bg-transparent transition-all duration-700" />
-                  </div>
-                  <div className="px-2">
-                    <h4 className="text-2xl font-display font-bold uppercase tracking-tight text-slate-950 dark:text-white group-hover:text-royal-600 transition-colors mb-2 leading-none">{video.title}</h4>
-                    <div className="flex items-center gap-4">
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                        {video.duration && video.duration !== '00:00' ? video.duration : 'Reportage'}
-                      </span>
-                      <span className="w-8 h-[1px] bg-slate-100 dark:bg-white/5" />
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-royal-600">Vidéo Officielle</span>
-                    </div>
-                  </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-
-            {/* Architectural Fade Indicators */}
-            <div className="absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-background to-transparent z-10 pointer-events-none opacity-0 group-hover/videos:opacity-100 transition-opacity duration-700" />
-            <div className="absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-background to-transparent z-10 pointer-events-none opacity-0 group-hover/videos:opacity-100 transition-opacity duration-700" />
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-16">
-            {mediaItems?.items?.slice(4, 8).map((item) => (
-              <div 
-                key={item.id} 
-                onClick={() => setSelectedImage(item)}
-                className="group relative aspect-square rounded-[2.5rem] overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200/50 dark:border-white/5 cursor-pointer shadow-sm hover:shadow-xl hover:shadow-royal-900/5 transition-all duration-700"
-              >
-                <img 
-                  src={getImageUrl(item.url)} 
-                  alt={item.alt || 'Media'} 
-                  className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-[1.5s]" 
-                />
-                <div className="absolute inset-0 bg-slate-950/20 group-hover:bg-transparent transition-all duration-700" />
               </div>
-            ))}
+            )}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ─── MODALS ─────────────────────────────────────────────────── */}
       {/* Video Modal */}
@@ -488,22 +539,81 @@ export default function ProjectsPage() {
         </div>
       )}
 
-      {/* Image Lightbox */}
-      {selectedImage && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-10 animate-in fade-in duration-500">
-          <div className="absolute inset-0 bg-slate-950/95 backdrop-blur-xl" onClick={() => setSelectedImage(null)} />
-          <div className="relative max-w-5xl max-h-[90vh] rounded-[2rem] overflow-hidden shadow-2xl border border-white/10">
-            <button 
-              onClick={() => setSelectedImage(null)}
-              className="absolute top-6 right-6 z-10 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-all"
+      {/* Project Image Lightbox */}
+      {activeGalleryImage && selectedImageIndex !== null && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeGalleryImage.projectTitle}
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-8 animate-in fade-in duration-300"
+        >
+          <div
+            className="absolute inset-0 bg-slate-950/90 backdrop-blur-md"
+            onClick={() => setSelectedImageIndex(null)}
+          />
+          <div className="relative z-10 w-full max-w-5xl rounded-3xl overflow-hidden shadow-2xl border border-white/10 bg-slate-950">
+            <button
+              type="button"
+              onClick={() => setSelectedImageIndex(null)}
+              aria-label="Fermer"
+              className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/50 hover:bg-white hover:text-slate-950 text-white flex items-center justify-center transition-colors border border-white/15"
             >
-              <X className="w-6 h-6" />
+              <X className="w-5 h-5" />
             </button>
-            <img 
-              src={getImageUrl(selectedImage.url)} 
-              alt={selectedImage.alt || 'Preview'} 
-              className="w-full h-full object-contain"
-            />
+
+            {projectMedia.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedImageIndex(
+                      (selectedImageIndex - 1 + projectMedia.length) % projectMedia.length
+                    )
+                  }
+                  aria-label="Image précédente"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/50 hover:bg-white hover:text-slate-950 text-white flex items-center justify-center transition-colors border border-white/15"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedImageIndex((selectedImageIndex + 1) % projectMedia.length)
+                  }
+                  aria-label="Image suivante"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/50 hover:bg-white hover:text-slate-950 text-white flex items-center justify-center transition-colors border border-white/15"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </>
+            )}
+
+            <div className="aspect-[16/10] max-h-[75vh] w-full bg-black flex items-center justify-center">
+              <img
+                src={getImageUrl(activeGalleryImage.url)}
+                alt={activeGalleryImage.alt || activeGalleryImage.projectTitle}
+                className="w-full h-full object-contain"
+              />
+            </div>
+
+            <div className="px-5 py-4 bg-slate-950 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-white truncate">
+                  {activeGalleryImage.projectTitle}
+                </p>
+                <p className="text-xs text-slate-400">
+                  {selectedImageIndex + 1} / {projectMedia.length}
+                </p>
+              </div>
+              <Link
+                href={`/projects/${activeGalleryImage.projectSlug}`}
+                onClick={() => setSelectedImageIndex(null)}
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-white text-slate-950 hover:bg-royal-600 hover:text-white text-xs font-semibold transition-colors shrink-0"
+              >
+                <span>Voir le projet</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
           </div>
         </div>
       )}

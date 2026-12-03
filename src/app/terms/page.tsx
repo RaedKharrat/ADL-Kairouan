@@ -13,12 +13,14 @@ import {
   Lock,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { createPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: "Conditions d'Utilisation — ADL Tunisie",
+export const metadata: Metadata = createPageMetadata({
+  title: "Conditions d'Utilisation",
   description:
     "Conditions générales d'utilisation, mentions légales et règles d'accès à la plateforme numérique de l'ADL Tunisie.",
-};
+  path: '/terms',
+});
 
 const SECTIONS = [
   { id: 'mentions-legales', number: '01', title: 'Éditeur & Mentions Légales' },

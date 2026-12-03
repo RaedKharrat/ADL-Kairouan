@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Globe2, Facebook, Twitter, Instagram, Linkedin } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import api, { endpoints } from '@/lib/api';
+import { openCookieSettings } from '@/lib/consent';
 
 export function Footer() {
   const { data: settings } = useQuery({
@@ -70,7 +71,7 @@ export function Footer() {
               <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40 dark:text-slate-400">Contact &amp; Légal</h3>
               <ul className="space-y-3 text-[13px] font-medium text-white/70 dark:text-slate-600">
                 <li><Link href="/contact" className="hover:text-white dark:hover:text-brand-600 transition-colors">Formulaire de contact</Link></li>
-                <li><a href={`mailto:${settings?.contactEmail || 'contact@adl-kairouan.tn'}`} className="hover:text-white dark:hover:text-brand-600 transition-colors">Email</a></li>
+                <li><a href={`mailto:${settings?.contactEmail || 'contact@adltunisie.org'}`} className="hover:text-white dark:hover:text-brand-600 transition-colors">Email</a></li>
                 <li><a href={`tel:${settings?.contactPhone?.replace(/\s+/g, '') || '+21655566536'}`} className="hover:text-white dark:hover:text-brand-600 transition-colors">Téléphone</a></li>
               </ul>
             </div>
@@ -113,7 +114,7 @@ export function Footer() {
             </span>
             <Link href="/terms" className="hover:text-white dark:hover:text-slate-950 transition-colors">Conditions d&apos;utilisation</Link>
             <Link href="/privacy" className="hover:text-white dark:hover:text-slate-950 transition-colors">Confidentialité</Link>
-            <Link href="/privacy#cookies" className="hover:text-white dark:hover:text-slate-950 transition-colors">Cookies</Link>
+            <button type="button" onClick={openCookieSettings} className="hover:text-white dark:hover:text-slate-950 transition-colors uppercase">Gérer les cookies</button>
           </div>
           <p>© {new Date().getFullYear()} {settings?.siteName || 'ADL Tunisie'}. Tous droits réservés.</p>
         </div>

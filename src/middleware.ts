@@ -16,6 +16,25 @@ export function middleware(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith('/api/')) {
     const now = Date.now();
     const windowStart = now - WINDOW_MS;
+
+    // Prevent unbounded memory growth on high-cardinality traffic
+    if (rateLimit.size > 1000) {
+      for (const [key, entry] of rateLimit.entries()) {
+        if (entry.timestamp < windowStart) {
+          rateLimit.delete(key);
+        }
+      }
+      if (rateLimit.size >= 5000) {
+        const overflow = rateLimit.size - 4000;
+        let deleted = 0;
+        for (const key of rateLimit.keys()) {
+          rateLimit.delete(key);
+          deleted++;
+          if (deleted >= overflow) break;
+        }
+      }
+    }
+
     const requestData = rateLimit.get(ip);
 
     if (!requestData || requestData.timestamp < windowStart) {
@@ -28,7 +47,13 @@ export function middleware(request: NextRequest) {
             error: 'Too Many Requests',
             message: 'Vous avez effectué trop de requêtes. Veuillez patienter un instant.'
           }),
-          { status: 429, headers: { 'Content-Type': 'application/json' } }
+          {
+            status: 429,
+            headers: {
+              'Content-Type': 'application/json',
+              'Retry-After': '60',
+            },
+          }
         );
       }
     }
@@ -42,6 +67,11 @@ export function middleware(request: NextRequest) {
   response.headers.set('X-XSS-Protection', '1; mode=block');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
 
+  // 3. Prevent indexing of backoffice /admin routes
+  if (request.nextUrl.pathname === '/admin' || request.nextUrl.pathname.startsWith('/admin/')) {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+  }
+
   return response;
 }
 
@@ -54,6 +84,6 @@ export const config = {
      * - favicon.ico (favicon file)
      * - images/ (public images)
      */
-    '/((?!_next/static|_next/image|favicon.ico|images/).*)',
+    '/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|logo.png|manifest.webmanifest|robots.txt|sitemap.xml|google9d97ca88d2c7c30c.html|images/).*)',
   ],
 };

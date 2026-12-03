@@ -1,6 +1,11 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import {
+  CONSENT_CHANGE_EVENT,
+  CookieConsent,
+  getStoredConsent,
+} from '@/lib/consent';
 import { sanitizeHtml } from '@/lib/sanitize';
 
 export interface TocHeading {
@@ -99,17 +104,38 @@ export function useBookmark(kind: 'project' | 'blog', id?: string) {
 
   useEffect(() => {
     if (!id || typeof window === 'undefined') return;
-    try {
-      const raw = localStorage.getItem(storageKey);
-      const list: string[] = raw ? JSON.parse(raw) : [];
-      setIsSaved(list.includes(id));
-    } catch {
-      setIsSaved(false);
-    }
+    const syncBookmark = (stored: CookieConsent | null) => {
+      if (stored && !stored.preferences) {
+        setIsSaved(false);
+        return;
+      }
+      try {
+        const raw = localStorage.getItem(storageKey);
+        const list: string[] = raw ? JSON.parse(raw) : [];
+        setIsSaved(list.includes(id));
+      } catch {
+        setIsSaved(false);
+      }
+    };
+
+    syncBookmark(getStoredConsent());
+
+    const handleConsentChange = (event: Event) => {
+      const detail = (event as CustomEvent<CookieConsent>).detail ?? getStoredConsent();
+      syncBookmark(detail);
+    };
+
+    window.addEventListener(CONSENT_CHANGE_EVENT, handleConsentChange);
+    return () => window.removeEventListener(CONSENT_CHANGE_EVENT, handleConsentChange);
   }, [id, storageKey]);
 
   const toggleSave = useCallback(() => {
     if (!id || typeof window === 'undefined') return;
+    const stored = getStoredConsent();
+    if (stored && !stored.preferences) {
+      setIsSaved((prev) => !prev);
+      return;
+    }
     try {
       const raw = localStorage.getItem(storageKey);
       const list: string[] = raw ? JSON.parse(raw) : [];

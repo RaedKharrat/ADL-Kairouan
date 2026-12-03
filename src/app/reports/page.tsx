@@ -1,7 +1,7 @@
 'use client';
 
-import { FileText, Download, Search, ShieldCheck, Clock } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { FileText, Download, ShieldCheck, Clock } from 'lucide-react';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api, { endpoints } from '@/lib/api';
 import { Report, PaginatedData } from '@/types';
@@ -90,65 +90,29 @@ export default function ReportsPage() {
 
   return (
     <div className="pb-32 bg-background">
-      {/* ─── HERO SECTION (ARCHITECTURAL) ─────────────────────────────── */}
-      <section className="relative w-full px-4 lg:px-8 pt-4 pb-12">
-        <div className="relative w-full min-h-[60vh] lg:min-h-[70vh] bg-slate-950 dark:bg-white rounded-[3rem] lg:rounded-[4rem] flex flex-col items-center justify-center overflow-hidden border border-white/10 dark:border-slate-200 shadow-xl shadow-royal-900/5">
-
-          {/* Layer 1: Subtle Mesh Gradients */}
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            <div className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] bg-royal-600/10 dark:bg-royal-600/5 rounded-full blur-[120px]"></div>
-            <div className="absolute -bottom-[20%] -right-[10%] w-[60%] h-[60%] bg-blue-400/10 dark:bg-blue-400/5 rounded-full blur-[120px]"></div>
-          </div>
-
-          {/* Layer 2: Primary Architectural DOTS Pattern */}
-          <div className="absolute inset-0 bg-[radial-gradient(#ffffff_2px,transparent_2px)] dark:bg-[radial-gradient(#e5e7eb_2px,transparent_2px)] [background-size:32px_32px] opacity-20 dark:opacity-60"></div>
-
-          <div className="max-w-[1400px] px-6 lg:px-12 mx-auto relative z-10 text-center flex flex-col items-center">
-            <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-royal-600/5 border border-royal-600/10 mb-10 animate-fade-in">
-              <div className="w-2 h-2 rounded-full bg-royal-600 animate-pulse"></div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-royal-600">Transparence & Gouvernance</span>
-            </div>
-
-            <h1 className="text-4xl md:text-6xl font-display font-bold uppercase tracking-tight text-white dark:text-slate-950 leading-[1.1] mb-8 animate-fade-in-up">
-              Archives <br /> <span className="text-royal-600">Officielles</span>
-            </h1>
-
-            <p className="text-base md:text-lg text-slate-300 dark:text-slate-500 max-w-2xl mx-auto leading-relaxed font-light animate-fade-in px-4 mb-10">
-              Accédez en toute transparence aux rapports d&apos;activité, statuts et documents de gouvernance de l&apos;Alliance pour le Développement Local - Tunisie.
-            </p>
-
-            <div className="relative w-full max-w-xl mx-auto group mb-12">
-              <Search className="absolute left-6 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-royal-600 transition-colors" />
-              <Input
-                placeholder="Rechercher un document..."
-                className="pl-14 h-16 rounded-full bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 text-lg focus-visible:ring-royal-600 shadow-xl shadow-royal-900/5"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
-              />
-            </div>
-
-            {/* Social Proof */}
-            <div className="flex flex-col md:flex-row items-center justify-center gap-6 animate-fade-in" style={{ animationDelay: '0.5s' }}>
-              <div className="flex -space-x-3">
-                {[1, 2, 3, 4].map((i) => (
-                  <div key={i} className="w-10 h-10 rounded-full border-2 border-white dark:border-slate-900 overflow-hidden shadow-lg">
-                    <img src={`https://i.pravatar.cc/100?img=${i + 40}`} alt="Expert" className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-500" />
-                  </div>
-                ))}
-              </div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">
-                <span className="text-white dark:text-slate-950">+5k Téléchargements</span> ce mois-ci
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* ─── HEADER ─────────────────────────────────────────────────────── */}
+      <PageHeader
+        title="Rapports &"
+        highlight="Archives"
+        description="Consultez et téléchargez les rapports d'activité, bilans financiers et documents officiels de l'ADL Tunisie."
+        search={{
+          value: search,
+          onChange: (val) => {
+            setSearch(val);
+            setPage(1);
+          },
+          placeholder: 'Rechercher un rapport ou un document...',
+          ariaLabel: 'Rechercher un document',
+        }}
+        meta={
+          data?.total
+            ? [{ value: String(data.total), label: data.total > 1 ? 'Documents' : 'Document' }]
+            : undefined
+        }
+      />
 
       {/* ─── STATS SECTION (MINIMALIST & MODERN — MAIN SCREEN STYLE) ─── */}
-      <section className="stats-section py-24 md:py-32 bg-background border-y border-slate-100 dark:border-white/5">
+      <section className="stats-section py-14 md:py-20 bg-background border-y border-slate-100 dark:border-white/5">
         <div className="container-tight px-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-y-16 gap-x-12 lg:gap-x-16">
             {[
