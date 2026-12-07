@@ -84,6 +84,6 @@ export const config = {
      * - favicon.ico (favicon file)
      * - images/ (public images)
      */
-    '/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|logo.png|manifest.webmanifest|robots.txt|sitemap.xml|google9d97ca88d2c7c30c.html|images/).*)',
+    '/((?!_next/static|_next/image|favicon.ico|favicon-48x48.png|favicon-96x96.png|icon-192x192.png|icon-512x512.png|apple-touch-icon.png|logo.png|manifest.webmanifest|robots.txt|sitemap.xml|google9d97ca88d2c7c30c.html|images/).*)',
   ],
 };
